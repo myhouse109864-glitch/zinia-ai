@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#3b0f70">
+<meta name="theme-color" content="#2e0a5e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Zinia AI">
 <title>Zinia AI</title>
 <style>
 :root{--purple:#4c1d95;--purple2:#6d28d9;--bg:#000;--panel:#110a1f;--card:#1c1230;--line:#3b2a5c;--text:#f6f3ff;--muted:#b3a8cc}
@@ -50,12 +54,32 @@ h3{font-size:12px;color:var(--muted);margin:6px 0 0}
 .entry{align-items:flex-end;background:none;border:0;padding:0;border-radius:0}
 .entry textarea{background:var(--card);border:2px solid var(--purple2);border-radius:24px;padding:11px 18px;height:48px;line-height:22px;overflow-y:auto}
 #send{width:48px;height:48px;border-radius:50%;padding:0;flex-shrink:0;display:grid;place-items:center}#send svg{width:22px;height:22px;fill:#fff;margin-left:3px}
+/* Tablet */
+@media (min-width:768px) and (min-height:500px){
+ .app,.page{max-width:none}
+ header{padding:12px 24px}
+ .messages,.pagebody{padding:24px max(24px,calc((100% - 760px)/2))}
+ .msg{max-width:75%}
+ footer{padding:14px max(24px,calc((100% - 760px)/2)) 20px}
+ .drawer{width:360px}
+ .welcome{width:100%}
+}
+/* Desktop and landscape tablet: the menu stays open as a left sidebar */
+@media (min-width:1024px) and (min-height:500px){
+ .app{margin:0 0 0 300px}
+ #drawer,#drawer.hidden{display:flex!important;right:auto;left:0;width:300px;border-left:0;border-right:1px solid var(--line)}
+ #menuBtn,#shade{display:none!important}
+ .page{left:300px;margin:0}
+ header,.pagehead{min-height:66px}
+ button.item:hover,.seg:hover,.quick button:hover{border-color:var(--purple2)}
+}
+img.logo{object-fit:cover}
 </style>
 </head>
 <body>
 <div class="app">
  <header>
-  <div class="brand"><div class="logo">Z</div><div><h1>Zinia AI</h1></div></div>
+  <div class="brand"><img class="logo" src="logo.png" alt=""><div><h1>Zinia AI</h1></div></div>
   <button class="icon" id="menuBtn" aria-label="Menu">☰</button>
  </header>
  <main>
@@ -82,8 +106,8 @@ h3{font-size:12px;color:var(--muted);margin:6px 0 0}
 
 <script>
 const T={
-en:{copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
-bn:{copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
+en:{offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
+bn:{offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
 const QUICK=[["🇧🇩 Tell me about Bangladesh","Tell me 5 fun facts about Bangladesh","🇧🇩 বাংলাদেশ সম্পর্কে বলো","বাংলাদেশ সম্পর্কে ৫টি মজার তথ্য বলো"],["✨ Tell me a story","Tell me an inspiring story","✨ একটি গল্প বলো","আমাকে একটি অনুপ্রেরণামূলক গল্প বলো"],["📚 Ways to learn English","Tell me 5 easy ways to learn English","📚 ইংরেজি শেখার উপায়","ইংরেজি শেখার সহজ ৫টি উপায় বলো"],["🗓️ Study routine","Make a study routine for today","🗓️ পড়াশোনার রুটিন","আজকের পড়াশোনার জন্য একটি রুটিন তৈরি করো"]];
 const $=id=>document.getElementById(id);
 const input=$("prompt"),messages=$("messages"),sendBtn=$("send");
@@ -143,11 +167,12 @@ async function reply(s,mine,old){
  const at=s.messages.indexOf(mine),next=s.messages[at+1],prev=next&&next.role!=="user"?next:null;
  const context=s.messages.slice(0,at+1).filter(m=>m===mine||m.role!=="error"&&!m.failed).slice(-25).map(m=>({role:m.role,content:m.content}));
  const put=m=>s.messages.splice(at+1,prev?1:0,m);
- stopVoice();busy=true;sendBtn.disabled=true;s.pending=at;renderChat();
+ stopVoice();busy=true;sendBtn.disabled=true;s.pending=at;renderChat();renderMenu();
  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:context})});
   const data=await r.json();if(!r.ok)throw new Error(data.error||t("server"));
   delete mine.failed;put({role:"assistant",content:data.reply})}
  catch(e){
+  if(!navigator.onLine||e instanceof TypeError)e=new Error(t("offline"));
   if(prev&&prev.role==="assistant"){if(old!==undefined)mine.content=old;alert("⚠️ "+e.message)}
   else{mine.failed=true;put({role:"error",content:e.message})}}
  finally{delete s.pending;busy=false;sendBtn.disabled=false;save();if(current===s.id)renderChat(at<s.messages.length-2);renderMenu()}}
@@ -207,6 +232,7 @@ function lockedPage(){const body=openPage(t("locked")),list=store.sessions.filte
  list.forEach(s=>body.append(sessionItem(s,lockedPage)));if(!list.length)body.append(el("h3","",t("none")));
  if(store.pin)body.append(btn("mini",t("forgot"),async()=>{if(!await dialog({title:t("forgotAsk")}))return;const n=store.sessions.length;store.sessions=store.sessions.filter(s=>!s.locked);store.deleted+=n-store.sessions.length;store.pin="";if(!find(current)){leaveChat();current=null}save();renderChat();lockedPage()}))}
 function profilePage(){
+ renderMenu();
  const body=openPage(t("profile"));body.classList.add("center");
  const av=el("div","avatar big");showAvatar(av);body.append(av,btn("primary",t("upload"),()=>$("photo").click()));
  if(store.photo)body.append(btn("mini",t("remove"),()=>{store.photo="";save();profilePage()}));
@@ -231,11 +257,12 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{store.lang=b.
 $("menuBtn").onclick=openMenu;$("shade").onclick=closeMenu;$("backBtn").onclick=closePage;
 $("pinPage").onclick=pinnedPage;$("lockPage").onclick=async()=>{if(store.pin&&!await checkPin())return;lockedPage()};
 $("seeAll").onclick=()=>{showAll=!showAll;renderMenu()};
-$("newChat").onclick=()=>{leaveChat();current=null;closeMenu();renderChat();input.focus()};
+$("newChat").onclick=()=>{leaveChat();current=null;closeMenu();closePage();renderMenu();renderChat();input.focus()};
 $("profileBtn").onclick=profilePage;
 sendBtn.onclick=send;input.oninput=grow;
 input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
 store.sessions.forEach(s=>delete s.pending);
 apply();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
 </script>
 </body></html>
