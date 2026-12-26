@@ -1,11 +1,241 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11142b"><title>Zinia AI</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3b0f70">
+<title>Zinia AI</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#292054,transparent 40%),#0c1022;color:#f6f7ff;font-family:system-ui,"Noto Sans Bengali",sans-serif;min-height:100vh}.wrap{max-width:850px;margin:auto;padding:18px}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 20px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);display:grid;place-items:center;font-size:28px;font-weight:bold}.brand h1{margin:0}.brand small{color:#aab2d1}.panel{min-height:78vh;border:1px solid #30395e;border-radius:22px;background:#121831;display:flex;flex-direction:column;overflow:hidden}.head{padding:16px 20px;border-bottom:1px solid #30395e;display:flex;justify-content:space-between}.green{color:#8ce8bc;font-size:12px}.body{padding:20px;flex:1;overflow:auto}.welcome{text-align:center;padding:35px 8px}.orb{font-size:40px;color:#a88aff}.welcome h2{margin:8px}.muted{color:#aab2d1}.suggest{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:600px;margin:22px auto}.suggest button{background:#202747;color:white;border:1px solid #30395e;border-radius:12px;padding:12px;text-align:left}.messages{display:flex;flex-direction:column;gap:12px}.msg{max-width:88%;padding:12px 15px;border-radius:15px;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}.user{align-self:flex-end;background:linear-gradient(135deg,#704ee8,#3e76db)}.bot{align-self:flex-start;background:#202847;border:1px solid #354064}.composer{padding:14px;border-top:1px solid #30395e}.row{display:flex;gap:8px;background:#1a2140;border:1px solid #3a456d;border-radius:14px;padding:7px}.row textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;color:white;padding:9px;font:inherit}.row button{border:0;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:white;padding:0 15px}.hint{text-align:center;color:#7782a8;font-size:11px;margin-top:8px}@media(max-width:560px){.suggest{grid-template-columns:1fr}.wrap{padding:10px}}
-</style></head><body><div class="wrap"><header class="brand"><div class="logo">Z</div><div><h1>Zinia AI</h1><small>Your Smart AI Companion</small></div></header><main class="panel"><div class="head"><strong>💬 AI Chat</strong><span class="green">● Ready</span></div><section class="body" id="body"><div class="welcome" id="welcome"><div class="orb">✦</div><h2>হ্যালো! আমি Zinia AI 👋</h2><p class="muted">আপনার যেকোনো প্রশ্ন লিখুন।</p><div class="suggest"><button>বাংলাদেশ সম্পর্কে ৫টি তথ্য বলো</button><button>পড়াশোনায় মনোযোগ বাড়াব কীভাবে?</button><button>একটি অনুপ্রেরণামূলক গল্প বলো</button><button>ইংরেজি শেখার সহজ উপায় বলো</button></div></div><div class="messages" id="messages"></div></section><footer class="composer"><div class="row"><textarea id="prompt" rows="1" placeholder="এখানে আপনার প্রশ্ন লিখুন..."></textarea><button id="send">Send ➤</button></div><div class="hint">Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন।</div></footer></main></div>
+:root{--purple:#4c1d95;--purple2:#6d28d9;--bg:#000;--panel:#110a1f;--card:#1c1230;--line:#3b2a5c;--text:#f6f3ff;--muted:#b3a8cc}
+body.light{--bg:#fff;--panel:#f6f2ff;--card:#ece5fc;--line:#d5c8f2;--text:#1c1030;--muted:#625681}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}.hidden{display:none!important}
+.app{max-width:760px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,.pagehead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(120deg,#2e0a5e,var(--purple));color:#fff}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7e22ce,#3b0764);border:2px solid #c4b5fd;color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}
+.brand h1{font-size:19px;margin:0}.brand small{color:#ddd2fb;font-size:11px}
+.icon{background:none;border:0;font-size:24px;padding:4px 10px;color:inherit}
+main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel)}
+.chathead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 9px;font-size:12px}
+.messages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.welcome{margin:auto;text-align:center;max-width:540px}.spark{font-size:40px;color:#a78bfa}.welcome h2{margin:8px 0;font-size:23px}.welcome p{color:var(--muted)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quick button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;text-align:left;font-size:13px}
+.wrap{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.wrap.user{align-items:flex-end}
+.msg{max-width:90%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line)}
+.user .msg{background:linear-gradient(120deg,var(--purple),var(--purple2));color:#fff;border:0}
+footer{padding:10px 12px;border-top:1px solid var(--line);background:var(--bg)}
+.entry{display:flex;gap:8px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:7px}
+.entry textarea{flex:1;min-width:0;resize:none;max-height:130px;background:none;border:0;outline:0;padding:9px}
+.primary{border:0;border-radius:11px;padding:10px 14px;font-weight:700;color:#fff;background:linear-gradient(120deg,var(--purple),var(--purple2))}.primary:disabled{opacity:.5}
+.foot{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:7px}
+.shade{position:fixed;inset:0;background:#0009;z-index:10}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(320px,88vw);background:var(--panel);border-left:1px solid var(--purple2);z-index:11;display:flex;flex-direction:column;padding:12px;gap:8px}
+.row{display:flex;gap:8px;align-items:center}.row>span{flex:1;font-size:13px;color:var(--muted)}
+.seg{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 12px;font-size:13px}.seg.on{background:var(--purple);border-color:var(--purple2);color:#fff}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.item.on{border-color:var(--purple2);border-width:2px}
+.list{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0}
+.histbox{flex:1;min-height:90px;display:flex;flex-direction:column;gap:6px}
+h3{font-size:12px;color:var(--muted);margin:6px 0 0}
+.avatar{width:44px;height:44px;border-radius:50%;border:2px solid var(--purple2);background:var(--purple);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center;overflow:hidden;padding:0;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}.avatar.big{width:110px;height:110px;font-size:48px}
+.page{position:fixed;inset:0;background:var(--bg);z-index:12;display:flex;flex-direction:column;max-width:760px;margin:auto}
+.pagehead{justify-content:flex-start}.pagebody{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:10px}
+.center{align-items:center}.field{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:24px}.stat small{color:var(--muted)}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;padding:20px}
+.box{background:var(--panel);border:1px solid var(--purple2);border-radius:16px;padding:16px;width:min(300px,100%);display:flex;flex-direction:column;gap:9px}
+.acts{display:flex;gap:2px}.act{background:none;border:0;border-radius:8px;padding:6px 8px;color:var(--muted);display:grid;place-items:center}.act:hover,.act:focus-visible{background:var(--card)}.act.on{color:#a855f7}.act.on.like svg{fill:currentColor}.act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.entry{align-items:flex-end;background:none;border:0;padding:0;border-radius:0}
+.entry textarea{background:var(--card);border:2px solid var(--purple2);border-radius:24px;padding:11px 18px;height:48px;line-height:22px;overflow-y:auto}
+#send{width:48px;height:48px;border-radius:50%;padding:0;flex-shrink:0;display:grid;place-items:center}#send svg{width:22px;height:22px;fill:#fff;margin-left:3px}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <div class="brand"><div class="logo">Z</div><div><h1>Zinia AI</h1></div></div>
+  <button class="icon" id="menuBtn" aria-label="Menu">☰</button>
+ </header>
+ <main>
+  <section class="messages" id="messages"></section>
+ </main>
+ <footer>
+  <div class="entry"><textarea id="prompt" rows="1"></textarea><button class="primary" id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21 22 12 2.5 3v7l13 2-13 2z"/></svg></button></div>
+ </footer>
+</div>
+
+<div class="shade hidden" id="shade"></div>
+<nav class="drawer hidden" id="drawer">
+ <div class="row"><span data-t="color"></span><button class="seg" data-theme="light" data-t="white"></button><button class="seg" data-theme="dark" data-t="black"></button></div>
+ <div class="row"><span data-t="language"></span><button class="seg" data-lang="bn">বাংলা</button><button class="seg" data-lang="en">English</button></div>
+ <button class="item" id="pinPage">📌 <span data-t="pinned"></span></button>
+ <button class="item" id="lockPage">🔒 <span data-t="locked"></span></button>
+ <h3 data-t="history"></h3>
+ <div class="histbox"><div class="list" id="historyList"></div><button class="mini" id="seeAll"></button></div>
+ <div class="row"><button class="primary" id="newChat" style="flex:1" data-t="newChat"></button><button class="avatar" id="profileBtn" aria-label="Profile"></button></div>
+</nav>
+
+<div class="page hidden" id="page"><div class="pagehead"><button class="icon" id="backBtn" aria-label="Back">←</button><strong id="pageTitle"></strong></div><div class="pagebody" id="pageBody"></div></div>
+<input type="file" id="photo" accept="image/*" class="hidden">
+
 <script>
-const input=document.getElementById("prompt"),msgs=document.getElementById("messages"),body=document.getElementById("body"),welcome=document.getElementById("welcome"),btn=document.getElementById("send");let history=[];
-function add(t,role){welcome.style.display="none";let d=document.createElement("div");d.className="msg "+role;d.textContent=t;msgs.appendChild(d);body.scrollTop=body.scrollHeight;return d}
-async function send(){let q=input.value.trim();if(!q||btn.disabled)return;input.value="";add(q,"user");history.push({role:"user",content:q});btn.disabled=true;let wait=add("Zinia AI উত্তর তৈরি করছে…","bot");try{let r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});let data=await r.json();if(!r.ok)throw Error(data.error||"Request failed");wait.textContent=data.reply;history.push({role:"assistant",content:data.reply});if(history.length>24)history=history.slice(-24)}catch(e){wait.textContent="⚠️ "+e.message;history.pop()}finally{btn.disabled=false;body.scrollTop=body.scrollHeight;input.focus()}}
-btn.onclick=send;input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});document.querySelectorAll(".suggest button").forEach(b=>b.onclick=()=>{input.value=b.textContent;send()});
-</script></body></html>
+const T={
+en:{copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
+bn:{copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
+const QUICK=[["🇧🇩 Tell me about Bangladesh","Tell me 5 fun facts about Bangladesh","🇧🇩 বাংলাদেশ সম্পর্কে বলো","বাংলাদেশ সম্পর্কে ৫টি মজার তথ্য বলো"],["✨ Tell me a story","Tell me an inspiring story","✨ একটি গল্প বলো","আমাকে একটি অনুপ্রেরণামূলক গল্প বলো"],["📚 Ways to learn English","Tell me 5 easy ways to learn English","📚 ইংরেজি শেখার উপায়","ইংরেজি শেখার সহজ ৫টি উপায় বলো"],["🗓️ Study routine","Make a study routine for today","🗓️ পড়াশোনার রুটিন","আজকের পড়াশোনার জন্য একটি রুটিন তৈরি করো"]];
+const $=id=>document.getElementById(id);
+const input=$("prompt"),messages=$("messages"),sendBtn=$("send");
+let store={sessions:[],theme:"dark",lang:"en",name:"",photo:"",pin:"",created:0,deleted:0,sent:0};
+try{Object.assign(store,JSON.parse(localStorage.getItem("zinia-v1"))||{})}catch(e){}
+let current=null,busy=false,showAll=false;
+const t=k=>T[store.lang][k];
+function save(){try{localStorage.setItem("zinia-v1",JSON.stringify(store))}catch(e){alert(t("full"))}}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function btn(cls,text,fn){const b=el("button",cls,text);b.onclick=fn;return b}
+const find=id=>store.sessions.find(s=>s.id===id);
+function copyText(text,b){const fail=()=>b.textContent=t("copyFail");if(!navigator.clipboard)return fail();navigator.clipboard.writeText(text).then(()=>b.textContent=t("copied")).catch(fail)}
+
+const ICON={copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',done:'<path d="M20 6 9 17l-5-5"/>',like:'<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-8a3 3 0 0 1 3 3v4h5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/>',voice:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',redo:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>'};
+function icon(b,name){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[name]+'</svg>'}
+function act(name,label,fn){const b=btn("act "+name,"",()=>fn(b));icon(b,name);b.title=label;b.setAttribute("aria-label",label);return b}
+let editing=null,speaking=null;
+function stopVoice(){speaking=null;if(window.speechSynthesis)speechSynthesis.cancel()}
+function speak(m){const again=speaking===m;stopVoice();if(!again){const u=new SpeechSynthesisUtterance(m.content);u.lang=/[\u0980-\u09FF]/.test(m.content)?"bn-BD":"en-US";u.onend=u.onerror=()=>{if(speaking===m){speaking=null;renderChat(true)}};speaking=m;speechSynthesis.speak(u)}renderChat(true)}
+function actions(s,m,i){const row=el("div","acts");
+ row.append(act("copy",t("copyIt"),b=>{const p=navigator.clipboard?navigator.clipboard.writeText(m.content):Promise.reject();p.then(()=>{icon(b,"done");setTimeout(()=>icon(b,"copy"),1200)},()=>alert(t("copyFail")))}));
+ if(m.role!=="user"){const like=act("like",t("like"),()=>{m.liked=!m.liked;save();renderChat(true)});like.classList.toggle("on",!!m.liked);like.setAttribute("aria-pressed",!!m.liked);row.append(like)}
+ if(window.speechSynthesis){const v=act("voice",t("voice"),()=>speak(m));if(speaking===m){icon(v,"stop");v.classList.add("on")}row.append(v)}
+ if(m.role==="user"){const e=act("edit",t("editMsg"),()=>{if(busy)return;editing=editing===m?null:m;input.value=editing?m.content:"";grow();renderChat(true);input.focus()});e.classList.toggle("on",editing===m);row.append(e)}
+ else row.append(redoButton(s,i));
+ return row}
+function redoButton(s,i){return act("redo",t("redo"),()=>{if(busy)return;let j=i-1;while(j>=0&&s.messages[j].role!=="user")j--;if(j>=0)reply(s,s.messages[j])})}
+
+function renderChat(keep){const top=messages.scrollTop;
+ messages.innerHTML="";const s=find(current);
+ if(!s||!s.messages.length){
+  const w=el("div","welcome");w.append(el("div","spark","✦"),el("h2","",store.name?t("hello").replace(/[!]/,", "+store.name.replace(/\$/g,"$$$$")+"!"):t("hello")),el("p","",t("helloSub")));
+  const q=el("div","quick"),i=store.lang==="en"?0:2;
+  QUICK.forEach(x=>q.append(btn("",x[i],()=>{if(busy)return;input.value=x[i+1];send()})));
+  w.append(q);messages.append(w);return}
+ s.messages.forEach((m,i)=>{
+  if(s.pending!==undefined&&i===s.pending+1&&m.role!=="user")return;
+  const w=el("div","wrap "+(m.role==="user"?"user":"bot"));w.append(el("div","msg",m.role==="error"?"⚠️ "+m.content:m.content));
+  if(m.role==="error"){const r=el("div","acts");r.append(redoButton(s,i));w.append(r)}else w.append(actions(s,m,i));
+  messages.append(w);
+  if(s.pending===i){const p=el("div","wrap bot");p.append(el("div","msg",t("waiting")));messages.append(p)}});
+ messages.scrollTop=keep===true||s.pending!==undefined&&s.pending<s.messages.length-2?top:messages.scrollHeight}
+
+async function send(){
+ const q=input.value.trim();if(!q||busy)return;
+ let s=find(current);
+ if(!s){s={id:Date.now().toString(36),title:q.slice(0,40),messages:[],pinned:false,locked:false};store.sessions.unshift(s);store.created++;current=s.id}
+ else store.sessions=[s,...store.sessions.filter(x=>x!==s)];
+ let mine=editing&&s.messages.includes(editing)?editing:null,old;
+ if(mine){old=mine.content;mine.content=q;mine.liked=false}
+ else{mine={role:"user",content:q};s.messages.push(mine)}
+ editing=null;store.sent++;input.value="";grow();
+ await reply(s,mine,old)}
+
+/* Writes (or rewrites) the answer that belongs to one user message */
+async function reply(s,mine,old){
+ const at=s.messages.indexOf(mine),next=s.messages[at+1],prev=next&&next.role!=="user"?next:null;
+ const context=s.messages.slice(0,at+1).filter(m=>m===mine||m.role!=="error"&&!m.failed).slice(-25).map(m=>({role:m.role,content:m.content}));
+ const put=m=>s.messages.splice(at+1,prev?1:0,m);
+ stopVoice();busy=true;sendBtn.disabled=true;s.pending=at;renderChat();
+ try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:context})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||t("server"));
+  delete mine.failed;put({role:"assistant",content:data.reply})}
+ catch(e){
+  if(prev&&prev.role==="assistant"){if(old!==undefined)mine.content=old;alert("⚠️ "+e.message)}
+  else{mine.failed=true;put({role:"error",content:e.message})}}
+ finally{delete s.pending;busy=false;sendBtn.disabled=false;save();if(current===s.id)renderChat(at<s.messages.length-2);renderMenu()}}
+
+function grow(){input.style.height="48px";input.style.height=Math.min(input.scrollHeight+4,130)+"px"}
+
+/* Dialog: resolves with the typed text, true, the chosen action, or null */
+function dialog({title,value,type,actions}){return new Promise(done=>{
+ const m=el("div","modal"),box=el("div","box"),close=v=>{m.remove();done(v)};box.append(el("strong","",title));
+ let f;if(value!==undefined){f=el("input","field");f.type=type||"text";f.value=value;box.append(f);f.onkeydown=e=>{if(e.key==="Enter")close(f.value)}}
+ if(actions)actions.forEach(([k,label])=>box.append(btn("item",label,()=>close(k))));
+ else box.append(btn("primary",t("ok"),()=>close(f?f.value:true)));
+ box.append(btn("mini",t("cancel"),()=>close(null)));m.append(box);document.body.append(m);if(f)f.focus()})}
+
+/* The PIN only hides chats on this screen; it does not encrypt them */
+function hash(s){let h=5381;for(const c of "zinia:"+s)h=(h*33+c.codePointAt(0))>>>0;return String(h)}
+async function checkPin(){
+ const v=await dialog({title:t(store.pin?"askPin":"newPin"),value:"",type:"password"});if(v===null)return false;
+ if(!store.pin){if(v.length<4){alert(t("shortPin"));return false}store.pin=hash(v);save();return true}
+ if(hash(v)!==store.pin){alert(t("wrongPin"));return false}return true}
+
+async function sessionMenu(s,refresh){
+ const a=await dialog({title:s.title,actions:[["pin",t(s.pinned?"unpin":"pin")],["edit",t("edit")],["lock",t(s.locked?"unlock":"lock")],["del",t("del")]]});
+ if(a==="pin")s.pinned=!s.pinned;
+ if(a==="edit"){const v=await dialog({title:t("edit"),value:s.title});if(v&&v.trim())s.title=v.trim()}
+ if(a==="lock"){if(!await checkPin())return;s.locked=!s.locked;if(s.locked&&current===s.id){leaveChat();current=null;renderChat()}}
+ if(a==="del"){if(!await dialog({title:t("delAsk")}))return;store.sessions=store.sessions.filter(x=>x!==s);store.deleted++;if(current===s.id){leaveChat();current=null;renderChat()}}
+ if(a){save();renderMenu();if(refresh)refresh()}}
+
+function sessionItem(s,refresh){
+ const b=el("button","item"+(s.id===current?" on":""),(s.pinned?"📌 ":"")+s.title);let timer,held=false,x=0,y=0;
+ const stop=()=>clearTimeout(timer);
+ const hold=()=>{stop();if(held)return;held=true;sessionMenu(s,refresh)};
+ b.onpointerdown=e=>{held=false;x=e.clientX;y=e.clientY;if(e.button===0)timer=setTimeout(hold,550)};
+ b.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop()};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=stop;
+ b.oncontextmenu=e=>{e.preventDefault();hold()};
+ b.onclick=()=>{if(held)return;leaveChat();current=s.id;closeMenu();closePage();renderMenu();renderChat()};
+ return b}
+
+function leaveChat(){stopVoice();if(editing){editing=null;input.value="";grow()}}
+function renderMenu(){
+ const list=$("historyList");list.innerHTML="";const all=store.sessions.filter(s=>!s.locked);
+ (showAll?all:all.slice(0,5)).forEach(s=>list.append(sessionItem(s)));
+ if(!all.length)list.append(el("h3","",t("none")));
+ $("seeAll").textContent=t(showAll?"less":"seeAll");$("seeAll").classList.toggle("hidden",all.length<=5);
+ showAvatar($("profileBtn"))}
+function showAvatar(box){box.textContent="";if(store.photo){const i=el("img");i.src=store.photo;i.alt="";box.append(i)}else box.textContent="Z"}
+function openMenu(){renderMenu();$("drawer").classList.remove("hidden");$("shade").classList.remove("hidden")}
+function closeMenu(){$("drawer").classList.add("hidden");$("shade").classList.add("hidden")}
+function openPage(title){closeMenu();$("pageTitle").textContent=title;$("pageBody").className="pagebody";$("pageBody").innerHTML="";$("page").classList.remove("hidden");return $("pageBody")}
+function closePage(){$("page").classList.add("hidden");$("pageBody").innerHTML=""}
+
+function pinnedPage(){const body=openPage(t("pinned")),list=store.sessions.filter(s=>s.pinned&&!s.locked);
+ list.forEach(s=>body.append(sessionItem(s,pinnedPage)));if(!list.length)body.append(el("h3","",t("none")))}
+function lockedPage(){const body=openPage(t("locked")),list=store.sessions.filter(s=>s.locked);
+ list.forEach(s=>body.append(sessionItem(s,lockedPage)));if(!list.length)body.append(el("h3","",t("none")));
+ if(store.pin)body.append(btn("mini",t("forgot"),async()=>{if(!await dialog({title:t("forgotAsk")}))return;const n=store.sessions.length;store.sessions=store.sessions.filter(s=>!s.locked);store.deleted+=n-store.sessions.length;store.pin="";if(!find(current)){leaveChat();current=null}save();renderChat();lockedPage()}))}
+function profilePage(){
+ const body=openPage(t("profile"));body.classList.add("center");
+ const av=el("div","avatar big");showAvatar(av);body.append(av,btn("primary",t("upload"),()=>$("photo").click()));
+ if(store.photo)body.append(btn("mini",t("remove"),()=>{store.photo="";save();profilePage()}));
+ const name=el("input","field");name.placeholder=t("name");name.value=store.name;name.maxLength=40;
+ const sv=btn("primary",t("save"),()=>{store.name=name.value.trim();save();renderChat();sv.textContent=t("saved")});
+ body.append(name,sv,el("h3","",t("dash")));
+ const g=el("div","stats"),n=store.sessions;
+ [["sNow",n.length],["sEver",store.created],["sDel",store.deleted],["sPin",n.filter(s=>s.pinned).length],["sLock",n.filter(s=>s.locked).length],["sMsg",store.sent]].forEach(([k,v])=>{const c=el("div","stat");c.append(el("b","",v),el("small","",t(k)));g.append(c)});
+ body.append(g)}
+$("photo").onchange=e=>{const file=e.target.files[0];e.target.value="";if(!file)return;const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{const c=el("canvas");c.width=c.height=240;const m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);store.photo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(url);save();profilePage()};
+ img.onerror=()=>{URL.revokeObjectURL(url);alert(t("badPhoto"))};img.src=url};
+
+function apply(){
+ document.documentElement.lang=store.lang;document.body.classList.toggle("light",store.theme==="light");
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));input.placeholder=t("ph");
+ document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("on",b.dataset.theme===store.theme));
+ document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===store.lang));
+ renderMenu();renderChat()}
+document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{store.theme=b.dataset.theme;save();apply()});
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{store.lang=b.dataset.lang;save();apply()});
+$("menuBtn").onclick=openMenu;$("shade").onclick=closeMenu;$("backBtn").onclick=closePage;
+$("pinPage").onclick=pinnedPage;$("lockPage").onclick=async()=>{if(store.pin&&!await checkPin())return;lockedPage()};
+$("seeAll").onclick=()=>{showAll=!showAll;renderMenu()};
+$("newChat").onclick=()=>{leaveChat();current=null;closeMenu();renderChat();input.focus()};
+$("profileBtn").onclick=profilePage;
+sendBtn.onclick=send;input.oninput=grow;
+input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+store.sessions.forEach(s=>delete s.pending);
+apply();
+</script>
+</body></html>
