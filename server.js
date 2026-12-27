@@ -29,7 +29,7 @@ const basePrompt = "You are Zinia AI, a helpful and accurate AI assistant. Reply
     ? "\nThe site owner has written the answers below. If the user asks the same thing in other words, give that answer, translated into the user's language if needed:\n" + JSON.stringify(myAnswers)
     : "");
 
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "12mb" }));
 app.use(express.static("public"));
 
 app.post("/api/chat", rateLimit({
@@ -48,6 +48,7 @@ app.post("/api/chat", rateLimit({
   }
 
   const contents = [];
+  let fileCount = 0;
 
   for (const m of messages) {
     if (
@@ -61,15 +62,35 @@ app.post("/api/chat", rateLimit({
       });
     }
 
+    const parts = [];
+
+    // Attached photos, PDFs and text files (only on the user's messages)
+    if (m.role === "user" && Array.isArray(m.files)) {
+      for (const f of m.files) {
+        const name = String(f?.name || "file").slice(0, 100);
+        if (++fileCount > 10) {
+          return res.status(400).json({ error: "সর্বোচ্চ ১০টি ফাইল দেওয়া যায়।" });
+        }
+        if ((f?.kind === "image" || f?.kind === "pdf") && typeof f.data === "string" && f.data) {
+          parts.push({ inlineData: { mimeType: f.kind === "pdf" ? "application/pdf" : "image/jpeg", data: f.data } });
+        } else if (f?.kind === "text" && typeof f.text === "string" && f.text.length <= 100000) {
+          parts.push({ text: `File "${name}":\n${f.text}` });
+        } else {
+          return res.status(400).json({ error: "ফাইলটি পড়া যায়নি।" });
+        }
+      }
+    }
+
+    parts.push({ text: m.content });
     contents.push({
       role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }]
+      parts
     });
   }
 
   // A matching question gets your answer directly, without calling Gemini
   const last = messages[messages.length - 1];
-  const saved = last.role === "user" && findAnswer(last.content);
+  const saved = last.role === "user" && !last.files && findAnswer(last.content);
   if (saved) return res.json({ reply: saved });
 
   // The user's own instructions from the app (at most 10, 200 characters each)
