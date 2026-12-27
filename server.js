@@ -1,10 +1,33 @@
-
 import "dotenv/config";
 import express from "express";
 import rateLimit from "express-rate-limit";
+import { readFileSync } from "node:fs";
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
+
+// Your own answers are in answers.json (keep it next to server.js, not in public)
+const clean = text => String(text).normalize("NFC").toLowerCase()
+  .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+
+let myAnswers = [];
+try {
+  const list = JSON.parse(readFileSync(new URL("./answers.json", import.meta.url), "utf8"));
+  myAnswers = list.filter(a => Array.isArray(a.questions) && typeof a.answer === "string");
+  console.log(`Loaded ${myAnswers.length} saved answers`);
+} catch (error) {
+  console.error("answers.json could not be read:", error.message);
+}
+
+const findAnswer = question => {
+  const q = clean(question);
+  return q && myAnswers.find(a => a.questions.some(x => clean(x) === q))?.answer;
+};
+
+const basePrompt = "You are Zinia AI, a helpful and accurate AI assistant. Reply in the user's language. If the user writes in Bangla, reply in natural Bangla. Admit uncertainty when needed. Use simple formatting and do not use tables."
+  + (myAnswers.length
+    ? "\nThe site owner has written the answers below. If the user asks the same thing in other words, give that answer, translated into the user's language if needed:\n" + JSON.stringify(myAnswers)
+    : "");
 
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static("public"));
@@ -15,14 +38,6 @@ app.post("/api/chat", rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false
 }), async (req, res) => {
-
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    return res.status(503).json({
-      error: "Gemini API Key সার্ভারে সেট করা হয়নি।"
-    });
-  }
 
   const messages = req.body?.messages;
 
@@ -52,6 +67,28 @@ app.post("/api/chat", rateLimit({
     });
   }
 
+  // A matching question gets your answer directly, without calling Gemini
+  const last = messages[messages.length - 1];
+  const saved = last.role === "user" && findAnswer(last.content);
+  if (saved) return res.json({ reply: saved });
+
+  // The user's own instructions from the app (at most 10, 200 characters each)
+  const rules = (Array.isArray(req.body.instructions) ? req.body.instructions : [])
+    .filter(r => typeof r === "string" && r.trim())
+    .slice(0, 10)
+    .map(r => "- " + r.trim().slice(0, 200));
+  const systemText = basePrompt + (rules.length
+    ? "\nThe user asked you to follow these preferences in every reply:\n" + rules.join("\n")
+    : "");
+
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    return res.status(503).json({
+      error: "Gemini API Key সার্ভারে সেট করা হয়নি।"
+    });
+  }
+
   try {
     const response = await fetch( "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
@@ -62,9 +99,7 @@ app.post("/api/chat", rateLimit({
         },
         body: JSON.stringify({
           systemInstruction: {
-            parts: [{
-              text: "You are Zinia AI, a helpful and accurate AI assistant. Reply in the user's language. If the user writes in Bangla, reply in natural Bangla. Admit uncertainty when needed."
-            }]
+            parts: [{ text: systemText }]
           },
           contents,
           generationConfig: {
