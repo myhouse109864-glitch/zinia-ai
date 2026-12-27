@@ -74,6 +74,9 @@ h3{font-size:12px;color:var(--muted);margin:6px 0 0}
  button.item:hover,.seg:hover,.quick button:hover{border-color:var(--purple2)}
 }
 img.logo{object-fit:cover}
+.msg.md{white-space:normal}.md div{white-space:pre-wrap;min-height:1em}.md .gap{min-height:.6em}.md .mh{font-weight:700;font-size:1.08em;margin:6px 0 2px}.md .li{display:flex;gap:8px}.md .li>b{flex-shrink:0;font-weight:600}
+.md pre{margin:6px 0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow-x:auto;white-space:pre;font-size:13px}.md code{font-family:ui-monospace,monospace;font-size:.92em}.md a{color:#a78bfa}.md hr{border:0;border-top:1px solid var(--line)}
+.hint{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.rule{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;flex-shrink:0}.rule span{flex:1;min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -96,6 +99,7 @@ img.logo{object-fit:cover}
  <div class="row"><span data-t="language"></span><button class="seg" data-lang="bn">বাংলা</button><button class="seg" data-lang="en">English</button></div>
  <button class="item" id="pinPage">📌 <span data-t="pinned"></span></button>
  <button class="item" id="lockPage">🔒 <span data-t="locked"></span></button>
+ <button class="item" id="rulesPage">📝 <span data-t="rules"></span></button>
  <h3 data-t="history"></h3>
  <div class="histbox"><div class="list" id="historyList"></div><button class="mini" id="seeAll"></button></div>
  <div class="row"><button class="primary" id="newChat" style="flex:1" data-t="newChat"></button><button class="avatar" id="profileBtn" aria-label="Profile"></button></div>
@@ -106,12 +110,12 @@ img.logo{object-fit:cover}
 
 <script>
 const T={
-en:{offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
-bn:{offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
+en:{rules:"My instructions",rulesHelp:"Tell Zinia how you want your answers. These apply to every chat until you delete them.",rulePh:"e.g. Keep answers short",add:"Add",ruleMax:"You can add up to 10 instructions.",ruleDel:"Delete this instruction?",ruleEdit:"Edit instruction",delShort:"Delete",offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
+bn:{rules:"আমার নির্দেশনা",rulesHelp:"কীভাবে উত্তর চান তা Zinia-কে বলুন। ডিলিট না করা পর্যন্ত সব চ্যাটে এটা কাজ করবে।",rulePh:"যেমন: উত্তর ছোট করে দেবেন",add:"যোগ করুন",ruleMax:"সর্বোচ্চ ১০টি নির্দেশনা যোগ করা যায়।",ruleDel:"এই নির্দেশনা ডিলিট করবেন?",ruleEdit:"নির্দেশনা এডিট",delShort:"ডিলিট",offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
 const QUICK=[["🇧🇩 Tell me about Bangladesh","Tell me 5 fun facts about Bangladesh","🇧🇩 বাংলাদেশ সম্পর্কে বলো","বাংলাদেশ সম্পর্কে ৫টি মজার তথ্য বলো"],["✨ Tell me a story","Tell me an inspiring story","✨ একটি গল্প বলো","আমাকে একটি অনুপ্রেরণামূলক গল্প বলো"],["📚 Ways to learn English","Tell me 5 easy ways to learn English","📚 ইংরেজি শেখার উপায়","ইংরেজি শেখার সহজ ৫টি উপায় বলো"],["🗓️ Study routine","Make a study routine for today","🗓️ পড়াশোনার রুটিন","আজকের পড়াশোনার জন্য একটি রুটিন তৈরি করো"]];
 const $=id=>document.getElementById(id);
 const input=$("prompt"),messages=$("messages"),sendBtn=$("send");
-let store={sessions:[],theme:"dark",lang:"en",name:"",photo:"",pin:"",created:0,deleted:0,sent:0};
+let store={sessions:[],theme:"dark",lang:"en",name:"",photo:"",pin:"",rules:[],created:0,deleted:0,sent:0};
 try{Object.assign(store,JSON.parse(localStorage.getItem("zinia-v1"))||{})}catch(e){}
 let current=null,busy=false,showAll=false;
 const t=k=>T[store.lang][k];
@@ -121,20 +125,45 @@ function btn(cls,text,fn){const b=el("button",cls,text);b.onclick=fn;return b}
 const find=id=>store.sessions.find(s=>s.id===id);
 function copyText(text,b){const fail=()=>b.textContent=t("copyFail");if(!navigator.clipboard)return fail();navigator.clipboard.writeText(text).then(()=>b.textContent=t("copied")).catch(fail)}
 
-const ICON={copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',done:'<path d="M20 6 9 17l-5-5"/>',like:'<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-8a3 3 0 0 1 3 3v4h5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/>',voice:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',redo:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>'};
+const ICON={trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',done:'<path d="M20 6 9 17l-5-5"/>',like:'<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-8a3 3 0 0 1 3 3v4h5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/>',voice:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',redo:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>'};
 function icon(b,name){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[name]+'</svg>'}
 function act(name,label,fn){const b=btn("act "+name,"",()=>fn(b));icon(b,name);b.title=label;b.setAttribute("aria-label",label);return b}
 let editing=null,speaking=null;
 function stopVoice(){speaking=null;if(window.speechSynthesis)speechSynthesis.cancel()}
-function speak(m){const again=speaking===m;stopVoice();if(!again){const u=new SpeechSynthesisUtterance(m.content);u.lang=/[\u0980-\u09FF]/.test(m.content)?"bn-BD":"en-US";u.onend=u.onerror=()=>{if(speaking===m){speaking=null;renderChat(true)}};speaking=m;speechSynthesis.speak(u)}renderChat(true)}
+function speak(m){const again=speaking===m;stopVoice();if(!again){const u=new SpeechSynthesisUtterance(plain(m.content).replace(/[*#`_~|>]+/g," ").replace(/\p{Extended_Pictographic}/gu,""));u.lang=/[\u0980-\u09FF]/.test(m.content)?"bn-BD":"en-US";u.onend=u.onerror=()=>{if(speaking===m){speaking=null;renderChat(true)}};speaking=m;speechSynthesis.speak(u)}renderChat(true)}
 function actions(s,m,i){const row=el("div","acts");
- row.append(act("copy",t("copyIt"),b=>{const p=navigator.clipboard?navigator.clipboard.writeText(m.content):Promise.reject();p.then(()=>{icon(b,"done");setTimeout(()=>icon(b,"copy"),1200)},()=>alert(t("copyFail")))}));
+ row.append(act("copy",t("copyIt"),b=>{const p=navigator.clipboard?navigator.clipboard.writeText(m.role==="assistant"?plain(m.content):m.content):Promise.reject();p.then(()=>{icon(b,"done");setTimeout(()=>icon(b,"copy"),1200)},()=>alert(t("copyFail")))}));
  if(m.role!=="user"){const like=act("like",t("like"),()=>{m.liked=!m.liked;save();renderChat(true)});like.classList.toggle("on",!!m.liked);like.setAttribute("aria-pressed",!!m.liked);row.append(like)}
  if(window.speechSynthesis){const v=act("voice",t("voice"),()=>speak(m));if(speaking===m){icon(v,"stop");v.classList.add("on")}row.append(v)}
  if(m.role==="user"){const e=act("edit",t("editMsg"),()=>{if(busy)return;editing=editing===m?null:m;input.value=editing?m.content:"";grow();renderChat(true);input.focus()});e.classList.toggle("on",editing===m);row.append(e)}
  else row.append(redoButton(s,i));
  return row}
 function redoButton(s,i){return act("redo",t("redo"),()=>{if(busy)return;let j=i-1;while(j>=0&&s.messages[j].role!=="user")j--;if(j>=0)reply(s,s.messages[j])})}
+
+/* Turns the AI's Markdown marks into real formatting. Text is only ever added as text, never as HTML. */
+function inline(box,text){
+ const re=/`([^`]+)`|\*\*(.+?)\*\*|(?<![\p{L}\p{N}*])\*(?![\s*])([^*]+?)(?<![\s*])\*(?![\p{L}\p{N}*])|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gu;let at=0,m;
+ while(m=re.exec(text)){box.append(text.slice(at,m.index));at=re.lastIndex;
+  if(m[1]!==undefined)box.append(el("code","",m[1]));
+  else if(m[4]){const a=el("a","",m[4]);a.href=m[5];a.target="_blank";a.rel="noopener noreferrer";box.append(a)}
+  else{const x=el(m[2]!==undefined?"strong":"em");const last=re.lastIndex;inline(x,m[2]??m[3]);re.lastIndex=last;box.append(x)}}
+ box.append(text.slice(at))}
+function markdown(box,text){let code=null;
+ text.split("\n").forEach(line=>{
+  if(/^\s*```/.test(line)){if(code)code=null;else{code=el("pre");box.append(code)}return}
+  if(code){code.append(line+"\n");return}
+  if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)){box.append(el("hr"));return}
+  if(/^\s*\|?[\s:|-]*-{3}[\s:|-]*$/.test(line))return;
+  let m,row;
+  if(m=line.match(/^\s*#{1,6}\s+(.*)/)){row=el("div","mh");inline(row,m[1])}
+  else if(m=line.match(/^(\s*)([-*+•]|\d+[.)]|[০-৯]+[.)])\s+(.*)/)){row=el("div","li");row.style.marginLeft=Math.min(m[1].length,8)/2+"em";const x=el("span");inline(x,m[3]);row.append(el("b","",/^[-*+•]$/.test(m[2])?"•":m[2]),x)}
+  else if(!line.trim())row=el("div","gap");
+  else{row=el("div");inline(row,line.replace(/^\s*>\s?/,"").replace(/^\s*\|(.*)\|\s*$/,"$1").replace(/\s\|\s/g," — "))}
+  box.append(row)})}
+/* The same answer without any marks, for copy and read aloud */
+function plain(text){const box=el("div");markdown(box,text);
+ return [...box.children].map(x=>x.className==="li"?x.firstChild.textContent+" "+x.lastChild.textContent:x.textContent.replace(/\n$/,"")).join("\n")}
+function bubble(m){if(m.role!=="assistant")return el("div","msg",m.role==="error"?"⚠️ "+m.content:m.content);const b=el("div","msg md");markdown(b,m.content);return b}
 
 function renderChat(keep){const top=messages.scrollTop;
  messages.innerHTML="";const s=find(current);
@@ -145,7 +174,7 @@ function renderChat(keep){const top=messages.scrollTop;
   w.append(q);messages.append(w);return}
  s.messages.forEach((m,i)=>{
   if(s.pending!==undefined&&i===s.pending+1&&m.role!=="user")return;
-  const w=el("div","wrap "+(m.role==="user"?"user":"bot"));w.append(el("div","msg",m.role==="error"?"⚠️ "+m.content:m.content));
+  const w=el("div","wrap "+(m.role==="user"?"user":"bot"));w.append(bubble(m));
   if(m.role==="error"){const r=el("div","acts");r.append(redoButton(s,i));w.append(r)}else w.append(actions(s,m,i));
   messages.append(w);
   if(s.pending===i){const p=el("div","wrap bot");p.append(el("div","msg",t("waiting")));messages.append(p)}});
@@ -165,10 +194,12 @@ async function send(){
 /* Writes (or rewrites) the answer that belongs to one user message */
 async function reply(s,mine,old){
  const at=s.messages.indexOf(mine),next=s.messages[at+1],prev=next&&next.role!=="user"?next:null;
- const context=s.messages.slice(0,at+1).filter(m=>m===mine||m.role!=="error"&&!m.failed).slice(-25).map(m=>({role:m.role,content:m.content}));
+ const context=s.messages.slice(0,at+1).filter(m=>m===mine||m.role!=="error"&&!m.failed).slice(-24).map(m=>({role:m.role,content:m.content.slice(0,8000)}));
+ const body=()=>JSON.stringify({messages:context,instructions:store.rules});
+ while(context.length>1&&(context[0].role!=="user"||new TextEncoder().encode(body()).length>31000))context.shift();
  const put=m=>s.messages.splice(at+1,prev?1:0,m);
  stopVoice();busy=true;sendBtn.disabled=true;s.pending=at;renderChat();renderMenu();
- try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:context})});
+ try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:body()});
   const data=await r.json();if(!r.ok)throw new Error(data.error||t("server"));
   delete mine.failed;put({role:"assistant",content:data.reply})}
  catch(e){
@@ -231,6 +262,15 @@ function pinnedPage(){const body=openPage(t("pinned")),list=store.sessions.filte
 function lockedPage(){const body=openPage(t("locked")),list=store.sessions.filter(s=>s.locked);
  list.forEach(s=>body.append(sessionItem(s,lockedPage)));if(!list.length)body.append(el("h3","",t("none")));
  if(store.pin)body.append(btn("mini",t("forgot"),async()=>{if(!await dialog({title:t("forgotAsk")}))return;const n=store.sessions.length;store.sessions=store.sessions.filter(s=>!s.locked);store.deleted+=n-store.sessions.length;store.pin="";if(!find(current)){leaveChat();current=null}save();renderChat();lockedPage()}))}
+function rulesPage(){
+ const body=openPage(t("rules")),row=el("div","row"),f=el("input","field");f.placeholder=t("rulePh");f.maxLength=200;
+ const add=()=>{const v=f.value.trim();if(!v)return;if(store.rules.length>=10)return alert(t("ruleMax"));store.rules.push(v);save();rulesPage()};
+ f.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)add()};
+ row.append(f,btn("primary",t("add"),add));body.append(el("p","hint",t("rulesHelp")),row);
+ store.rules.forEach((r,i)=>{const line=el("div","rule");
+  const ed=act("edit",t("ruleEdit"),async()=>{const v=await dialog({title:t("ruleEdit"),value:r});if(v&&v.trim()){store.rules[i]=v.trim().slice(0,200);save();rulesPage()}});
+  const rm=act("trash",t("delShort"),async()=>{if(!await dialog({title:t("ruleDel")}))return;store.rules.splice(i,1);save();rulesPage()});
+  line.append(el("span","",r),ed,rm);body.append(line)})}
 function profilePage(){
  renderMenu();
  const body=openPage(t("profile"));body.classList.add("center");
@@ -258,9 +298,9 @@ $("menuBtn").onclick=openMenu;$("shade").onclick=closeMenu;$("backBtn").onclick=
 $("pinPage").onclick=pinnedPage;$("lockPage").onclick=async()=>{if(store.pin&&!await checkPin())return;lockedPage()};
 $("seeAll").onclick=()=>{showAll=!showAll;renderMenu()};
 $("newChat").onclick=()=>{leaveChat();current=null;closeMenu();closePage();renderMenu();renderChat();input.focus()};
-$("profileBtn").onclick=profilePage;
+$("profileBtn").onclick=profilePage;$("rulesPage").onclick=rulesPage;
 sendBtn.onclick=send;input.oninput=grow;
-input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send()}};
 store.sessions.forEach(s=>delete s.pending);
 apply();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
