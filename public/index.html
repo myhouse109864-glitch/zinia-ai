@@ -77,6 +77,14 @@ img.logo{object-fit:cover}
 .msg.md{white-space:normal}.md div{white-space:pre-wrap;min-height:1em}.md .gap{min-height:.6em}.md .mh{font-weight:700;font-size:1.08em;margin:6px 0 2px}.md .li{display:flex;gap:8px}.md .li>b{flex-shrink:0;font-weight:600}
 .md pre{margin:6px 0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow-x:auto;white-space:pre;font-size:13px}.md code{font-family:ui-monospace,monospace;font-size:.92em}.md a{color:#a78bfa}.md hr{border:0;border-top:1px solid var(--line)}
 .hint{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.rule{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;flex-shrink:0}.rule span{flex:1;min-width:0;overflow-wrap:anywhere}
+.inwrap{position:relative;flex:1;min-width:0;display:flex}.entry .inwrap textarea{width:100%;padding-left:50px}
+#plus{position:absolute;left:7px;bottom:7px;width:34px;height:34px;border:0;border-radius:50%;background:var(--purple);color:#fff;font-size:22px;line-height:1;padding:0}
+footer{position:relative}.attach{position:absolute;left:12px;bottom:calc(100% + 6px);width:180px;background:var(--panel);border:1px solid var(--purple2);border-radius:14px;padding:6px;display:flex;flex-direction:column;z-index:5}.attach button{background:none;border:0;border-radius:9px;padding:11px;text-align:left}.attach button:hover{background:var(--card)}
+.previews{display:flex;gap:8px;padding:7px 0 8px;overflow-x:auto}.tile{position:relative;flex:0 0 calc((100% - 24px)/4);max-width:88px;aspect-ratio:1}
+.face{width:100%;height:100%;border:2px solid var(--purple2);border-radius:12px;background:var(--card);overflow:hidden;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;text-align:center}.face.pic{padding:0}.face img{width:100%;height:100%;object-fit:cover}.face b{font-size:13px;color:#a78bfa}.face span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cross{position:absolute;top:-6px;right:-5px;width:22px;height:22px;border-radius:50%;border:1px solid #fff;background:var(--purple2);color:#fff;font-size:14px;line-height:1;padding:0}
+.sent{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:90%}.sent .face{width:76px;height:76px}
+.viewer{position:fixed;inset:0;background:#000e;z-index:30;display:grid;place-items:center;padding:16px}.viewer img{max-width:100%;max-height:100%;min-width:0;min-height:0}.viewer button{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:var(--purple2);color:#fff;font-size:24px}
 </style>
 </head>
 <body>
@@ -89,7 +97,9 @@ img.logo{object-fit:cover}
   <section class="messages" id="messages"></section>
  </main>
  <footer>
-  <div class="entry"><textarea id="prompt" rows="1"></textarea><button class="primary" id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21 22 12 2.5 3v7l13 2-13 2z"/></svg></button></div>
+  <div class="previews hidden" id="previews"></div>
+  <div class="attach hidden" id="attach"><button type="button" data-pick="camera">📷 Camera</button><button type="button" data-pick="photo">🖼️ Photo</button><button type="button" data-pick="pdf">📕 Pdf</button><button type="button" data-pick="file">📄 File</button></div>
+  <div class="entry"><div class="inwrap"><button type="button" id="plus" aria-label="Add file" aria-expanded="false">+</button><textarea id="prompt" rows="1"></textarea></div><button class="primary" id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21 22 12 2.5 3v7l13 2-13 2z"/></svg></button></div>
  </footer>
 </div>
 
@@ -107,11 +117,15 @@ img.logo{object-fit:cover}
 
 <div class="page hidden" id="page"><div class="pagehead"><button class="icon" id="backBtn" aria-label="Back">←</button><strong id="pageTitle"></strong></div><div class="pagebody" id="pageBody"></div></div>
 <input type="file" id="photo" accept="image/*" class="hidden">
+<input type="file" id="in-camera" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="in-photo" accept="image/*" multiple class="hidden">
+<input type="file" id="in-pdf" accept="application/pdf,.pdf" multiple class="hidden">
+<input type="file" id="in-file" multiple class="hidden">
 
 <script>
 const T={
-en:{rules:"My instructions",rulesHelp:"Tell Zinia how you want your answers. These apply to every chat until you delete them.",rulePh:"e.g. Keep answers short",add:"Add",ruleMax:"You can add up to 10 instructions.",ruleDel:"Delete this instruction?",ruleEdit:"Edit instruction",delShort:"Delete",offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
-bn:{rules:"আমার নির্দেশনা",rulesHelp:"কীভাবে উত্তর চান তা Zinia-কে বলুন। ডিলিট না করা পর্যন্ত সব চ্যাটে এটা কাজ করবে।",rulePh:"যেমন: উত্তর ছোট করে দেবেন",add:"যোগ করুন",ruleMax:"সর্বোচ্চ ১০টি নির্দেশনা যোগ করা যায়।",ruleDel:"এই নির্দেশনা ডিলিট করবেন?",ruleEdit:"নির্দেশনা এডিট",delShort:"ডিলিট",offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
+en:{big:"The file is too large (PDF up to 5 MB, text files up to 200 KB).",badType:"This type of file can't be read. Use a photo, PDF or text file.",many:"You can attach up to 10 files.",explain:"Explain this.",rules:"My instructions",rulesHelp:"Tell Zinia how you want your answers. These apply to every chat until you delete them.",rulePh:"e.g. Keep answers short",add:"Add",ruleMax:"You can add up to 10 instructions.",ruleDel:"Delete this instruction?",ruleEdit:"Edit instruction",delShort:"Delete",offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
+bn:{big:"ফাইলটি বেশি বড় (PDF সর্বোচ্চ ৫ MB, টেক্সট ফাইল ২০০ KB)।",badType:"এই ধরনের ফাইল পড়া যায় না। ছবি, PDF বা টেক্সট ফাইল দিন।",many:"সর্বোচ্চ ১০টি ফাইল দেওয়া যায়।",explain:"এটা বুঝিয়ে বলুন।",rules:"আমার নির্দেশনা",rulesHelp:"কীভাবে উত্তর চান তা Zinia-কে বলুন। ডিলিট না করা পর্যন্ত সব চ্যাটে এটা কাজ করবে।",rulePh:"যেমন: উত্তর ছোট করে দেবেন",add:"যোগ করুন",ruleMax:"সর্বোচ্চ ১০টি নির্দেশনা যোগ করা যায়।",ruleDel:"এই নির্দেশনা ডিলিট করবেন?",ruleEdit:"নির্দেশনা এডিট",delShort:"ডিলিট",offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
 const QUICK=[["🇧🇩 Tell me about Bangladesh","Tell me 5 fun facts about Bangladesh","🇧🇩 বাংলাদেশ সম্পর্কে বলো","বাংলাদেশ সম্পর্কে ৫টি মজার তথ্য বলো"],["✨ Tell me a story","Tell me an inspiring story","✨ একটি গল্প বলো","আমাকে একটি অনুপ্রেরণামূলক গল্প বলো"],["📚 Ways to learn English","Tell me 5 easy ways to learn English","📚 ইংরেজি শেখার উপায়","ইংরেজি শেখার সহজ ৫টি উপায় বলো"],["🗓️ Study routine","Make a study routine for today","🗓️ পড়াশোনার রুটিন","আজকের পড়াশোনার জন্য একটি রুটিন তৈরি করো"]];
 const $=id=>document.getElementById(id);
 const input=$("prompt"),messages=$("messages"),sendBtn=$("send");
@@ -176,28 +190,71 @@ function renderChat(keep){const top=messages.scrollTop;
   if(s.pending!==undefined&&i===s.pending+1&&m.role!=="user")return;
   const w=el("div","wrap "+(m.role==="user"?"user":"bot"));w.append(bubble(m));
   if(m.role==="error"){const r=el("div","acts");r.append(redoButton(s,i));w.append(r)}else w.append(actions(s,m,i));
+  if(m.files){const row=el("div","sent"),live=attached.get(m);m.files.forEach((a,n)=>row.append(face(live&&live[n]||a)));w.prepend(row)}
   messages.append(w);
   if(s.pending===i){const p=el("div","wrap bot");p.append(el("div","msg",t("waiting")));messages.append(p)}});
  messages.scrollTop=keep===true||s.pending!==undefined&&s.pending<s.messages.length-2?top:messages.scrollHeight}
 
+/* Attachments. Full file contents stay in memory only; chat history keeps names and small previews */
+let picked=[],loading=0,expanded=false,chatNo=0;
+const attached=new WeakMap();
+const readURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function shrink(file,size,quality){const url=URL.createObjectURL(file);
+ try{const img=new Image();img.src=url;await img.decode();const k=Math.min(1,size/Math.max(img.width,img.height)),c=el("canvas");c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",quality)}
+ finally{URL.revokeObjectURL(url)}}
+async function readFile(file){
+ const name=file.name||"photo.jpg";
+ if(/^image\//.test(file.type)&&file.type!=="image/svg+xml"){const full=await shrink(file,1600,.85);return{name,kind:"image",full,thumb:await shrink(file,200,.7),data:full.split(",")[1]}}
+ if(file.type==="application/pdf"||/\.pdf$/i.test(name)){if(file.size>5*1024*1024)throw new Error(t("big"));return{name,kind:"pdf",data:(await readURL(file)).split(",")[1]||""}}
+ if(file.size>200*1024)throw new Error(t("big"));
+ let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer())}catch(e){throw new Error(t("badType"))}
+ if(text.includes("\0")||text.length>100000)throw new Error(t("badType"));
+ return{name,kind:"text",text}}
+const weight=list=>list.reduce((n,f)=>n+(f.data||f.text||"").length,0);
+async function addFiles(list){const chat=chatNo;loading++;sendBtn.disabled=true;
+ for(const file of list){try{const a=await readFile(file);if(chat!==chatNo)break;
+   if(picked.length>=10){alert(t("many"));break}if(weight([...picked,a])>9e6){alert(t("big"));continue}picked.push(a)}
+  catch(e){alert(file.name+": "+(e.name==="Error"?e.message:t("badType")))}}
+ loading--;sendBtn.disabled=busy||loading>0;showPreviews()}
+function viewImage(src){const v=el("div","viewer"),i=el("img");i.src=src;i.alt="";
+ const close=()=>{v.remove();removeEventListener("keydown",key)},key=e=>{if(e.key==="Escape")close()};
+ const x=btn("","×",close);x.setAttribute("aria-label",t("cancel"));v.onclick=e=>{if(e.target===v)close()};addEventListener("keydown",key);v.append(i,x);document.body.append(v)}
+function face(a){const pic=a.kind==="image"&&a.thumb,b=el("button","face"+(pic?" pic":""));b.type="button";b.title=a.name;
+ if(pic){const i=el("img");i.src=a.thumb;i.alt=a.name;b.append(i);b.onclick=()=>viewImage(a.full||a.thumb)}
+ else b.append(el("b","",a.kind==="pdf"?"PDF":"📄"),el("span","",a.name));
+ return b}
+function showPreviews(){const box=$("previews");box.innerHTML="";box.classList.toggle("hidden",!picked.length);
+ if(picked.length<=4)expanded=false;
+ const all=expanded||picked.length<=4;
+ (all?picked:picked.slice(0,3)).forEach(a=>{const tile=el("div","tile"),x=btn("cross","×",()=>{picked=picked.filter(p=>p!==a);showPreviews()});x.setAttribute("aria-label",t("delShort"));tile.append(face(a),x);box.append(tile)});
+ if(!all){const tile=el("div","tile"),m=btn("face","",()=>{expanded=true;showPreviews()});m.append(el("b","","+"+(picked.length-3)),el("span","","more"));tile.append(m);box.append(tile)}}
+function clearPicked(){chatNo++;picked=[];expanded=false;showPreviews();$("attach").classList.add("hidden")}
+
 async function send(){
- const q=input.value.trim();if(!q||busy)return;
+ let q=input.value.trim();if(busy||loading||!q&&!picked.length)return;
+ const files=picked;if(!q)q=t("explain");
  let s=find(current);
- if(!s){s={id:Date.now().toString(36),title:q.slice(0,40),messages:[],pinned:false,locked:false};store.sessions.unshift(s);store.created++;current=s.id}
+ if(!s){s={id:Date.now().toString(36),title:(input.value.trim()||files[0].name).slice(0,40),messages:[],pinned:false,locked:false};store.sessions.unshift(s);store.created++;current=s.id}
  else store.sessions=[s,...store.sessions.filter(x=>x!==s)];
  let mine=editing&&s.messages.includes(editing)?editing:null,old;
  if(mine){old=mine.content;mine.content=q;mine.liked=false}
  else{mine={role:"user",content:q};s.messages.push(mine)}
- editing=null;store.sent++;input.value="";grow();
+ if(files.length){attached.set(mine,files);mine.files=files.map(({name,kind,thumb})=>({name,kind,thumb}))}
+ editing=null;store.sent++;input.value="";grow();picked=[];showPreviews();
  await reply(s,mine,old)}
 
 /* Writes (or rewrites) the answer that belongs to one user message */
 async function reply(s,mine,old){
  const at=s.messages.indexOf(mine),next=s.messages[at+1],prev=next&&next.role!=="user"?next:null;
  const context=s.messages.slice(0,at+1).filter(m=>m===mine||m.role!=="error"&&!m.failed).slice(-24).map(m=>({role:m.role,content:m.content.slice(0,8000)}));
+ const source=s.messages.slice(0,at+1).filter(m=>m===mine||m.role!=="error"&&!m.failed).slice(-24);
  const body=()=>JSON.stringify({messages:context,instructions:store.rules});
  while(context.length>1&&(context[0].role!=="user"||new TextEncoder().encode(body()).length>31000))context.shift();
  const put=m=>s.messages.splice(at+1,prev?1:0,m);
+ /* the newest files still in memory go along, so follow-up questions work */
+ const kept=source.slice(source.length-context.length);
+ for(let i=kept.length-1;i>=0;i--){const f=attached.get(kept[i]);if(f){context[i].files=f.map(({name,kind,data,text})=>({name,kind,data,text}));break}}
  stopVoice();busy=true;sendBtn.disabled=true;s.pending=at;renderChat();renderMenu();
  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:body()});
   const data=await r.json();if(!r.ok)throw new Error(data.error||t("server"));
@@ -206,7 +263,7 @@ async function reply(s,mine,old){
   if(!navigator.onLine||e instanceof TypeError)e=new Error(t("offline"));
   if(prev&&prev.role==="assistant"){if(old!==undefined)mine.content=old;alert("⚠️ "+e.message)}
   else{mine.failed=true;put({role:"error",content:e.message})}}
- finally{delete s.pending;busy=false;sendBtn.disabled=false;save();if(current===s.id)renderChat(at<s.messages.length-2);renderMenu()}}
+ finally{delete s.pending;busy=false;sendBtn.disabled=loading>0;save();if(current===s.id)renderChat(at<s.messages.length-2);renderMenu()}}
 
 function grow(){input.style.height="48px";input.style.height=Math.min(input.scrollHeight+4,130)+"px"}
 
@@ -244,7 +301,7 @@ function sessionItem(s,refresh){
  b.onclick=()=>{if(held)return;leaveChat();current=s.id;closeMenu();closePage();renderMenu();renderChat()};
  return b}
 
-function leaveChat(){stopVoice();if(editing){editing=null;input.value="";grow()}}
+function leaveChat(){clearPicked();stopVoice();if(editing){editing=null;input.value="";grow()}}
 function renderMenu(){
  const list=$("historyList");list.innerHTML="";const all=store.sessions.filter(s=>!s.locked);
  (showAll?all:all.slice(0,5)).forEach(s=>list.append(sessionItem(s)));
@@ -299,7 +356,13 @@ $("pinPage").onclick=pinnedPage;$("lockPage").onclick=async()=>{if(store.pin&&!a
 $("seeAll").onclick=()=>{showAll=!showAll;renderMenu()};
 $("newChat").onclick=()=>{leaveChat();current=null;closeMenu();closePage();renderMenu();renderChat();input.focus()};
 $("profileBtn").onclick=profilePage;$("rulesPage").onclick=rulesPage;
-sendBtn.onclick=send;input.oninput=grow;
+sendBtn.onclick=send;
+function attachMenu(open){$("attach").classList.toggle("hidden",!open);$("plus").setAttribute("aria-expanded",open)}
+$("plus").onclick=()=>attachMenu($("attach").classList.contains("hidden"));
+document.addEventListener("click",e=>{if(!e.target.closest("#plus,#attach"))attachMenu(false)});
+document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{attachMenu(false);$("in-"+b.dataset.pick).click()});
+["camera","photo","pdf","file"].forEach(k=>$("in-"+k).onchange=e=>{const list=[...e.target.files];e.target.value="";addFiles(list)});
+input.oninput=grow;
 input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send()}};
 store.sessions.forEach(s=>delete s.pending);
 apply();
