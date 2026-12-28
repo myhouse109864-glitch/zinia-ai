@@ -85,9 +85,11 @@ footer{position:relative}.attach{position:absolute;left:12px;bottom:calc(100% + 
 .cross{position:absolute;top:-6px;right:-5px;width:22px;height:22px;border-radius:50%;border:1px solid #fff;background:var(--purple2);color:#fff;font-size:14px;line-height:1;padding:0}
 .sent{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:90%}.sent .face{width:76px;height:76px}
 .viewer{position:fixed;inset:0;background:#000e;z-index:30;display:grid;place-items:center;padding:16px}.viewer img{max-width:100%;max-height:100%;min-width:0;min-height:0}.viewer button{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:var(--purple2);color:#fff;font-size:24px}
+.waking{position:fixed;inset:0;z-index:40;background:#110a1f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}.waking img{width:120px;height:120px;border-radius:50%;border:3px solid var(--purple2)}.spin{width:34px;height:34px;border-radius:50%;border:4px solid #3b2a5c;border-top-color:#a855f7;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
+<div class="waking hidden" id="waking" role="status"><img src="logo.png" alt=""><strong data-t="waking"></strong><div class="spin"></div></div>
 <div class="app">
  <header>
   <div class="brand"><img class="logo" src="logo.png" alt=""><div><h1>Zinia AI</h1></div></div>
@@ -124,8 +126,8 @@ footer{position:relative}.attach{position:absolute;left:12px;bottom:calc(100% + 
 
 <script>
 const T={
-en:{big:"The file is too large (PDF up to 5 MB, text files up to 200 KB).",badType:"This type of file can't be read. Use a photo, PDF or text file.",many:"You can attach up to 10 files.",explain:"Explain this.",rules:"My instructions",rulesHelp:"Tell Zinia how you want your answers. These apply to every chat until you delete them.",rulePh:"e.g. Keep answers short",add:"Add",ruleMax:"You can add up to 10 instructions.",ruleDel:"Delete this instruction?",ruleEdit:"Edit instruction",delShort:"Delete",offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
-bn:{big:"ফাইলটি বেশি বড় (PDF সর্বোচ্চ ৫ MB, টেক্সট ফাইল ২০০ KB)।",badType:"এই ধরনের ফাইল পড়া যায় না। ছবি, PDF বা টেক্সট ফাইল দিন।",many:"সর্বোচ্চ ১০টি ফাইল দেওয়া যায়।",explain:"এটা বুঝিয়ে বলুন।",rules:"আমার নির্দেশনা",rulesHelp:"কীভাবে উত্তর চান তা Zinia-কে বলুন। ডিলিট না করা পর্যন্ত সব চ্যাটে এটা কাজ করবে।",rulePh:"যেমন: উত্তর ছোট করে দেবেন",add:"যোগ করুন",ruleMax:"সর্বোচ্চ ১০টি নির্দেশনা যোগ করা যায়।",ruleDel:"এই নির্দেশনা ডিলিট করবেন?",ruleEdit:"নির্দেশনা এডিট",delShort:"ডিলিট",offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
+en:{waking:"Zinia AI loading, please wait....",big:"The file is too large (PDF up to 5 MB, text files up to 200 KB).",badType:"This type of file can't be read. Use a photo, PDF or text file.",many:"You can attach up to 10 files.",explain:"Explain this.",rules:"My instructions",rulesHelp:"Tell Zinia how you want your answers. These apply to every chat until you delete them.",rulePh:"e.g. Keep answers short",add:"Add",ruleMax:"You can add up to 10 instructions.",ruleDel:"Delete this instruction?",ruleEdit:"Edit instruction",delShort:"Delete",offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
+bn:{waking:"Zinia AI লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন....",big:"ফাইলটি বেশি বড় (PDF সর্বোচ্চ ৫ MB, টেক্সট ফাইল ২০০ KB)।",badType:"এই ধরনের ফাইল পড়া যায় না। ছবি, PDF বা টেক্সট ফাইল দিন।",many:"সর্বোচ্চ ১০টি ফাইল দেওয়া যায়।",explain:"এটা বুঝিয়ে বলুন।",rules:"আমার নির্দেশনা",rulesHelp:"কীভাবে উত্তর চান তা Zinia-কে বলুন। ডিলিট না করা পর্যন্ত সব চ্যাটে এটা কাজ করবে।",rulePh:"যেমন: উত্তর ছোট করে দেবেন",add:"যোগ করুন",ruleMax:"সর্বোচ্চ ১০টি নির্দেশনা যোগ করা যায়।",ruleDel:"এই নির্দেশনা ডিলিট করবেন?",ruleEdit:"নির্দেশনা এডিট",delShort:"ডিলিট",offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
 const QUICK=[["🇧🇩 Tell me about Bangladesh","Tell me 5 fun facts about Bangladesh","🇧🇩 বাংলাদেশ সম্পর্কে বলো","বাংলাদেশ সম্পর্কে ৫টি মজার তথ্য বলো"],["✨ Tell me a story","Tell me an inspiring story","✨ একটি গল্প বলো","আমাকে একটি অনুপ্রেরণামূলক গল্প বলো"],["📚 Ways to learn English","Tell me 5 easy ways to learn English","📚 ইংরেজি শেখার উপায়","ইংরেজি শেখার সহজ ৫টি উপায় বলো"],["🗓️ Study routine","Make a study routine for today","🗓️ পড়াশোনার রুটিন","আজকের পড়াশোনার জন্য একটি রুটিন তৈরি করো"]];
 const $=id=>document.getElementById(id);
 const input=$("prompt"),messages=$("messages"),sendBtn=$("send");
@@ -256,14 +258,31 @@ async function reply(s,mine,old){
  const kept=source.slice(source.length-context.length);
  for(let i=kept.length-1;i>=0;i--){const f=attached.get(kept[i]);if(f){context[i].files=f.map(({name,kind,data,text})=>({name,kind,data,text}));break}}
  stopVoice();busy=true;sendBtn.disabled=true;s.pending=at;renderChat();renderMenu();
- try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:body()});
+ try{await wake();const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:body()});
   const data=await r.json();if(!r.ok)throw new Error(data.error||t("server"));
-  delete mine.failed;put({role:"assistant",content:data.reply})}
+  awakeAt=Date.now();delete mine.failed;put({role:"assistant",content:data.reply})}
  catch(e){
   if(!navigator.onLine||e instanceof TypeError)e=new Error(t("offline"));
   if(prev&&prev.role==="assistant"){if(old!==undefined)mine.content=old;alert("⚠️ "+e.message)}
   else{mine.failed=true;put({role:"error",content:e.message})}}
  finally{delete s.pending;busy=false;sendBtn.disabled=loading>0;save();if(current===s.id)renderChat(at<s.messages.length-2);renderMenu()}}
+
+/* The free server sleeps when idle. Wake it up and wait until it really answers */
+let awakeAt=0,waking=null;
+/* While the loading screen shows, nothing behind it can be typed in or tapped */
+function block(on){$("waking").classList.toggle("hidden",!on);document.querySelectorAll(".app,#drawer,#page,.modal").forEach(e=>e.inert=on);if(on&&document.activeElement)document.activeElement.blur()}
+function wake(){
+ if(!navigator.onLine||Date.now()-awakeAt<600000)return Promise.resolve();
+ return waking||(waking=(async()=>{
+  const note=setTimeout(()=>block(true),1000),end=Date.now()+120000;let slept=false;
+  while(Date.now()<end){
+   try{const c=new AbortController(),stop=setTimeout(()=>c.abort(),15000);
+    try{const r=await fetch("/api/health",{cache:"no-store",signal:c.signal});if((await r.json()).ok){awakeAt=Date.now();break}}finally{clearTimeout(stop)}}catch(e){}
+   slept=true;await new Promise(ok=>setTimeout(ok,3000))}
+  clearTimeout(note);block(false);waking=null;
+  if(slept&&awakeAt)fetch("./").catch(()=>{}) /* lets the service worker save the newest page */
+ })())}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
 
 function grow(){input.style.height="48px";input.style.height=Math.min(input.scrollHeight+4,130)+"px"}
 
@@ -308,7 +327,7 @@ function renderMenu(){
  if(!all.length)list.append(el("h3","",t("none")));
  $("seeAll").textContent=t(showAll?"less":"seeAll");$("seeAll").classList.toggle("hidden",all.length<=5);
  showAvatar($("profileBtn"))}
-function showAvatar(box){box.textContent="";if(store.photo){const i=el("img");i.src=store.photo;i.alt="";box.append(i)}else box.textContent="Z"}
+function showAvatar(box){box.textContent="";if(store.photo){const i=el("img");i.src=store.photo;i.alt="";box.append(i)}else{const i=el("img");i.src="logo.png";i.alt="";box.append(i)}}
 function openMenu(){renderMenu();$("drawer").classList.remove("hidden");$("shade").classList.remove("hidden")}
 function closeMenu(){$("drawer").classList.add("hidden");$("shade").classList.add("hidden")}
 function openPage(title){closeMenu();$("pageTitle").textContent=title;$("pageBody").className="pagebody";$("pageBody").innerHTML="";$("page").classList.remove("hidden");return $("pageBody")}
@@ -366,6 +385,7 @@ input.oninput=grow;
 input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send()}};
 store.sessions.forEach(s=>delete s.pending);
 apply();
+wake();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
 </script>
 </body></html>
