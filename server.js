@@ -29,6 +29,22 @@ const basePrompt = "You are Zinia AI, a helpful and accurate AI assistant. You u
     ? "\nThe site owner has written the answers below. If the user asks the same thing in other words, give that answer, translated into the user's language if needed:\n" + JSON.stringify(myAnswers)
     : "");
 
+// The current date and time in the user's own time zone (Bangladesh if unknown)
+const timeNote = zone => {
+  const format = timeZone => new Intl.DateTimeFormat("en-GB", {
+    timeZone, weekday: "long", day: "numeric", month: "long", year: "numeric",
+    hour: "numeric", minute: "2-digit", hour12: true
+  }).format(new Date());
+  let timeZone = typeof zone === "string" && zone ? zone.slice(0, 60) : "Asia/Dhaka", now;
+  try { now = format(timeZone); } catch { timeZone = "Asia/Dhaka"; now = format(timeZone); }
+  return `\nThe current date and time for the user is ${now} (time zone ${timeZone}). This is correct: trust it over your training data and over any earlier reply in the chat. Use it for questions about today's date, day, year, time, or whether it is day or night. You do not have live news, so say so if asked about recent events you cannot know.`;
+};
+
+// True when both texts are written mainly in the same script
+const script = text => ["Bengali", "Latin", "Arabic", "Devanagari"]
+  .map(name => [name, (String(text).match(new RegExp(`\\p{Script=${name}}`, "gu")) || []).length])
+  .sort((a, b) => b[1] - a[1])[0][0];
+
 app.use(express.json({ limit: "12mb" }));
 app.use(express.static("public"));
 
@@ -90,7 +106,9 @@ app.post("/api/chat", rateLimit({
 
   // A matching question gets your answer directly, without calling Gemini
   const last = messages[messages.length - 1];
-  const saved = last.role === "user" && !last.files && findAnswer(last.content);
+  let saved = last.role === "user" && !last.files && findAnswer(last.content);
+  // A saved answer in another language goes through Gemini, which translates it
+  if (saved && script(saved) !== script(last.content)) saved = null;
   if (saved) return res.json({ reply: saved });
 
   // The user's own instructions from the app (at most 10, 200 characters each)
@@ -98,7 +116,14 @@ app.post("/api/chat", rateLimit({
     .filter(r => typeof r === "string" && r.trim())
     .slice(0, 10)
     .map(r => "- " + r.trim().slice(0, 200));
-  const systemText = basePrompt + (rules.length
+  // Remind the model of the language rule right next to the newest message
+  if (last.role === "user") {
+    contents[contents.length - 1].parts.push({
+      text: "(App note, not written by the user; do not mention it. Reply in the language of the user's message above, even if this chat used another language before. Exception: if the user asked for a particular language, in this message, earlier in this chat as a lasting choice, or in their preferences, use that language.)"
+    });
+  }
+
+  const systemText = basePrompt + timeNote(req.body.timeZone) + (rules.length
     ? "\nThe user asked you to follow these preferences in every reply:\n" + rules.join("\n")
     : "");
 
