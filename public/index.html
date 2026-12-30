@@ -96,6 +96,13 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .md .gallery{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:8px 0;width:min(420px,68vw);white-space:normal}.gallery button{border:0;padding:0;aspect-ratio:4/3;background:var(--bg);border-radius:8px;overflow:hidden}.gallery img{width:100%;height:100%;object-fit:cover;display:block}.md .credit{grid-column:1/-1;font-size:11px;color:var(--muted);min-height:0}
 .viewer a{position:absolute;bottom:14px;color:#c4b5fd;font-size:13px}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:35;background:var(--purple2);color:#fff;border-radius:20px;padding:9px 18px;font-size:14px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 6px 20px #0006}
+/* Code box */
+.msg.md:has(.codebox){width:100%}
+.codebox{margin:10px 0;border-radius:14px;min-width:0}
+.md .codehead{padding:4px 6px 4px 14px;font-family:ui-monospace,monospace}
+.codehead .act{padding:7px}
+.md .codebox pre{padding:12px 14px;font-family:ui-monospace,monospace;font-size:13px;line-height:1.55;overflow-wrap:normal;scrollbar-width:none}
+.md .codebox pre::-webkit-scrollbar{display:none}
 /* Desktop: wider column and a bigger input box */
 @media (min-width:1024px) and (min-height:500px){
  .app{margin:0;left:300px;max-width:none}
@@ -166,7 +173,22 @@ function icon(b,name){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'
 function act(name,label,fn){const b=btn("act "+name,"",()=>fn(b));icon(b,name);b.title=label;b.setAttribute("aria-label",label);return b}
 let editing=null,speaking=null;
 function stopVoice(){speaking=null;if(window.speechSynthesis)speechSynthesis.cancel()}
-function speak(m){const again=speaking===m;stopVoice();if(!again){const u=new SpeechSynthesisUtterance(plain(m.content).replace(/[*#`_~|>]+/g," ").replace(/\p{Extended_Pictographic}/gu,""));u.lang=/[\u0980-\u09FF]/.test(m.content)?"bn-BD":"en-US";u.onend=u.onerror=()=>{if(speaking===m){speaking=null;renderChat(true)}};speaking=m;speechSynthesis.speak(u)}renderChat(true)}
+/* Splits the text by script, so every language is read by its own voice */
+const SCRIPTS=[["Bengali","bn-BD"],["Latin","en-US"],["Devanagari","hi-IN"],["Arabic","ar-SA"],["Han","zh-CN"],["Hiragana","ja-JP"],["Katakana","ja-JP"],["Hangul","ko-KR"],["Cyrillic","ru-RU"],["Greek","el-GR"],["Tamil","ta-IN"],["Telugu","te-IN"],["Gujarati","gu-IN"],["Gurmukhi","pa-IN"],["Thai","th-TH"],["Hebrew","he-IL"]].map(([n,l])=>[new RegExp("\\p{Script="+n+"}","u"),l]);
+function speechParts(text){const japanese=/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text),urdu=/[ٹڈڑںھہےۓ]/.test(text),parts=[];let lang=null,part="";
+ for(const c of text){let l=SCRIPTS.find(([re])=>re.test(c))?.[1];
+  if(l==="zh-CN"&&japanese)l="ja-JP";if(l==="ar-SA"&&urdu)l="ur-PK";
+  if(l&&lang&&l!==lang){parts.push({lang,text:part});part=""}
+  if(l)lang=l;part+=c}
+ parts.push({lang:lang||"en-US",text:part});return parts.filter(p=>/[\p{L}\p{N}]/u.test(p.text))}
+function speak(m){const again=speaking===m;stopVoice();if(!again){
+ const parts=speechParts(plain(m.content).replace(/[*#`_~|>]+/g," ").replace(/\p{Extended_Pictographic}/gu,"")),voices=speechSynthesis.getVoices(),run={};
+ const done=()=>{if(speaking===m&&m.run===run){speaking=null;renderChat(true)}};
+ const next=i=>{if(speaking!==m||m.run!==run)return;if(i>=parts.length)return done();
+  const u=new SpeechSynthesisUtterance(parts[i].text),code=parts[i].lang;u.lang=code;
+  const same=v=>v.lang.replace("_","-"),voice=voices.find(v=>same(v)===code)||voices.find(v=>same(v).split("-")[0]===code.split("-")[0]);if(voice)u.voice=voice;
+  u.onend=u.onerror=()=>next(i+1);speechSynthesis.speak(u)};
+ speaking=m;Object.defineProperty(m,"run",{value:run,writable:true,configurable:true});next(0)}renderChat(true)}
 function actions(s,m,i){const row=el("div","acts");
  row.append(act("copy",t("copyIt"),b=>{const p=navigator.clipboard?navigator.clipboard.writeText(m.role==="assistant"?plain(m.content):m.content):Promise.reject();p.then(()=>{icon(b,"done");setTimeout(()=>icon(b,"copy"),1200)},()=>alert(t("copyFail")))}));
  if(m.role!=="user"){const like=act("like",t("like"),()=>{m.liked=!m.liked;save();renderChat(true);if(m.liked)toast(t("thanks"))});like.classList.toggle("on",!!m.liked);like.setAttribute("aria-pressed",!!m.liked);row.append(like)}
@@ -189,7 +211,7 @@ function gallery(term){const g=el("div","gallery");
   g.append(el("div","credit","Wikimedia Commons"));if(bottom)messages.scrollTop=messages.scrollHeight});
  return g}
 function codeBox(lang){const box=el("div","codebox"),head=el("div","codehead"),pre=el("pre");
- const b=btn("mini",t("copy"),()=>{copyText(pre.textContent.replace(/\n$/,""),b);setTimeout(()=>b.textContent=t("copy"),1500)});
+ const b=act("copy",t("copyIt"),b=>{const p=navigator.clipboard?navigator.clipboard.writeText(pre.textContent.replace(/\n$/,"")):Promise.reject();p.then(()=>{icon(b,"done");setTimeout(()=>icon(b,"copy"),1500)},()=>alert(t("copyFail")))});
  head.append(el("span","",lang||"code"),b);box.append(head,pre);return{box,pre}}
 let toastTimer;
 function toast(text){document.querySelector(".toast")?.remove();clearTimeout(toastTimer);const n=el("div","toast",text);n.setAttribute("role","status");document.body.append(n);toastTimer=setTimeout(()=>n.remove(),2500)}
@@ -221,10 +243,14 @@ function plain(text){const box=el("div");markdown(box,text);
  return [...box.children].map(x=>x.className==="codebox"?x.lastChild.textContent.replace(/\n$/,""):x.className==="li"?x.firstChild.textContent+" "+x.lastChild.textContent:x.textContent.replace(/\n$/,"")).join("\n")}
 function bubble(m){if(m.role!=="assistant")return el("div","msg",m.role==="error"?"⚠️ "+m.content:m.content);const b=el("div","msg md");markdown(b,m.content);[...m.content.matchAll(IMGTAG)].slice(0,1).forEach(x=>b.append(gallery(x[1])));return b}
 
-function renderChat(keep){const top=messages.scrollTop;
+function greeting(){const h=new Date().getHours(),k=h>=5&&h<12?0:h>=12&&h<17?1:h>=17&&h<21?2:3;
+ const g=(store.lang==="en"?["Good morning","Good afternoon","Good evening","Hello"]:["শুভ সকাল","শুভ অপরাহ্ন","শুভ সন্ধ্যা","শুভ রাত্রি"])[k];
+ return g+(store.name?", "+store.name:"")+" 👋"}
+
+function renderChat(keep){if(current&&store.last!==current){store.last=current;save()}const top=messages.scrollTop;
  messages.innerHTML="";const s=find(current);
  if(!s||!s.messages.length){
-  const w=el("div","welcome");w.append(el("div","spark","✦"),el("h2","",store.name?t("hello").replace(/[!]/,", "+store.name.replace(/\$/g,"$$$$")+"!"):t("hello")),el("p","",t("helloSub")));
+  const w=el("div","welcome");w.append(el("div","spark","✦"),el("h2","",greeting()),el("p","",t("helloSub")));
   const q=el("div","quick"),i=store.lang==="en"?0:2;
   QUICK.forEach(x=>q.append(btn("",x[i],()=>{if(busy)return;input.value=x[i+1];send()})));
   w.append(q);messages.append(w);return}
@@ -291,7 +317,7 @@ async function reply(s,mine,old){
  const at=s.messages.indexOf(mine),next=s.messages[at+1],prev=next&&next.role!=="user"?next:null;
  const context=s.messages.slice(0,at+1).filter(m=>m===mine||m.role!=="error"&&!m.failed).slice(-24).map(m=>({role:m.role,content:m.content.slice(0,8000)}));
  const source=s.messages.slice(0,at+1).filter(m=>m===mine||m.role!=="error"&&!m.failed).slice(-24);
- const body=()=>JSON.stringify({messages:context,instructions:store.rules});
+ const body=()=>JSON.stringify({messages:context,instructions:store.rules,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone});
  while(context.length>1&&(context[0].role!=="user"||new TextEncoder().encode(body()).length>31000))context.shift();
  const put=m=>s.messages.splice(at+1,prev?1:0,m);
  /* the newest files still in memory go along, so follow-up questions work */
@@ -322,7 +348,7 @@ function wake(){
   clearTimeout(note);block(false);waking=null;
   if(slept&&awakeAt)fetch("./").catch(()=>{}) /* lets the service worker save the newest page */
  })())}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake();if(!current)renderChat()}});
 
 function grow(){input.style.height="48px";input.style.height=Math.min(input.scrollHeight+4,130)+"px"}
 
@@ -424,7 +450,35 @@ document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{attachMenu(fa
 input.oninput=grow;
 input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send()}};
 store.sessions.forEach(s=>delete s.pending);
+/* Open the chat that was used last (a locked chat never opens by itself) */
+const lastChat=store.last?find(store.last):store.sessions[0];
+if(lastChat&&!lastChat.locked)current=lastChat.id;
 apply();
+
+/* Phone back button: closes one thing at a time, then goes to the home screen, then leaves the app */
+const wide=matchMedia("(min-width:1024px) and (min-height:500px)");
+const shown=id=>!$(id).classList.contains("hidden");
+function depth(){
+ const menu=shown("page")?(wide.matches?1:2):shown("drawer")&&!wide.matches?1:0;
+ return (current?1:0)+menu+(shown("attach")?1:0)+document.querySelectorAll(".modal,.viewer").length}
+function goBack(){
+ const viewer=document.querySelector(".viewer"),modal=[...document.querySelectorAll(".modal")].pop();
+ if(viewer)viewer.querySelector("button").click();
+ else if(modal)modal.querySelector(".box").lastElementChild.click();
+ else if(shown("attach"))attachMenu(false);
+ else if(shown("page")){closePage();if(!wide.matches)openMenu()}
+ else if(shown("drawer")&&!wide.matches)closeMenu();
+ else if(current){leaveChat();current=null;renderMenu();renderChat()}}
+let rewinding=false;
+const level=()=>history.state?.z||0;
+function syncBack(){
+ if(rewinding||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+ const want=depth();let have=level();
+ if(want<have){rewinding=true;history.go(want-have)}
+ else while(have<want)history.pushState({z:++have},"")}
+addEventListener("popstate",()=>{if(rewinding)rewinding=false;else if(depth()>level())goBack();setTimeout(syncBack)});
+new MutationObserver(()=>setTimeout(syncBack)).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+["click","keydown"].forEach(k=>addEventListener(k,()=>setTimeout(syncBack)));
 wake();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
 </script>
