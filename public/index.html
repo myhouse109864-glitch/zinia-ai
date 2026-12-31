@@ -129,12 +129,18 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .drop{display:flex;flex-direction:column;margin-top:4px;max-height:212px;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--purple2);border-radius:12px}
 .drop button{flex:0 0 42px;width:100%;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drop button:last-child{border-bottom:0}.drop button:hover{background:var(--panel)}
+/* Profile: view and edit */
+.card.who{position:relative}.pencil,.camera{border:1px solid var(--line);background:var(--card);border-radius:50%;width:38px;height:38px;padding:0;display:grid;place-items:center}
+.pencil{position:absolute;top:12px;left:12px}.pencil svg,.camera svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.photo{position:relative;align-self:center}.camera{position:absolute;left:-6px;bottom:0;background:var(--purple2);color:#fff;border-color:#fff}
+.who .field,.who label,.who>.primary{align-self:stretch}
+.info{align-self:stretch;display:flex;flex-direction:column}.info div{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-top:1px solid var(--line)}.info span{color:var(--muted);font-size:13px}.info b{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.codebox.wraps pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
 /* Dashboard chart */
-.chart{display:flex;flex-direction:column;gap:10px}
-.bar{display:grid;grid-template-columns:minmax(0,40%) 1fr 34px;align-items:center;gap:8px;font-size:12px}
-.bar span{color:var(--muted);overflow-wrap:anywhere}.bar b{text-align:right;font-size:13px}
-.track{height:14px;border-radius:0 4px 4px 0;background:var(--card);overflow:hidden}
-.fill{height:100%;border-radius:0 4px 4px 0;background:#8b5cf6}
+.chart{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+.ring{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.ring .dial{width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--c) var(--p),var(--card) 0);display:grid;place-items:center}
+.ring .dial b{width:56px;height:56px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:18px;color:var(--text)}
 /* Code box */
 .msg.md:has(.codebox){width:100%}
 .codebox{margin:10px 0;border-radius:14px;min-width:0}
@@ -192,8 +198,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 <script>
 const T={
-en:{country:"Country",language:"Language",countryPh:"Type a country name",langPh:"Type a language name",pickBoth:"Choose both a country and a language from the list.",translating:"Changing language…",noTranslate:"Could not change the app language. Please press Save again.",g0:"Good morning",g1:"Good afternoon",g2:"Good evening",g3:"Hello",more:"more",camera:"Camera",photo:"Photo",pdf:"Pdf",file:"File",thanks:"Thank you for your feedback!",waking:"Zinia AI loading, please wait....",big:"The file is too large (PDF up to 5 MB, text files up to 200 KB).",badType:"This type of file can't be read. Use a photo, PDF or text file.",many:"You can attach up to 10 files.",explain:"Explain this.",rules:"My instructions",rulesHelp:"Tell Zinia how you want your answers. These apply to every chat until you delete them.",rulePh:"e.g. Keep answers short",add:"Add",ruleMax:"You can add up to 10 instructions.",ruleDel:"Delete this instruction?",ruleEdit:"Edit instruction",delShort:"Delete",offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
-bn:{country:"দেশ",language:"ভাষা",countryPh:"দেশের নাম লিখুন",langPh:"ভাষার নাম লিখুন",pickBoth:"তালিকা থেকে দেশ ও ভাষা দুটোই বেছে নিন।",translating:"ভাষা বদলানো হচ্ছে…",noTranslate:"অ্যাপের ভাষা বদলানো যায়নি। আবার সেভ চাপুন।",g0:"শুভ সকাল",g1:"শুভ অপরাহ্ন",g2:"শুভ সন্ধ্যা",g3:"শুভ রাত্রি",more:"more",camera:"Camera",photo:"Photo",pdf:"Pdf",file:"File",thanks:"আপনার মতামতের জন্য ধন্যবাদ!",waking:"Zinia AI লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন....",big:"ফাইলটি বেশি বড় (PDF সর্বোচ্চ ৫ MB, টেক্সট ফাইল ২০০ KB)।",badType:"এই ধরনের ফাইল পড়া যায় না। ছবি, PDF বা টেক্সট ফাইল দিন।",many:"সর্বোচ্চ ১০টি ফাইল দেওয়া যায়।",explain:"এটা বুঝিয়ে বলুন।",rules:"আমার নির্দেশনা",rulesHelp:"কীভাবে উত্তর চান তা Zinia-কে বলুন। ডিলিট না করা পর্যন্ত সব চ্যাটে এটা কাজ করবে।",rulePh:"যেমন: উত্তর ছোট করে দেবেন",add:"যোগ করুন",ruleMax:"সর্বোচ্চ ১০টি নির্দেশনা যোগ করা যায়।",ruleDel:"এই নির্দেশনা ডিলিট করবেন?",ruleEdit:"নির্দেশনা এডিট",delShort:"ডিলিট",offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
+en:{editProfile:"Edit profile",changePhoto:"Change photo",country:"Country",language:"Language",countryPh:"Type a country name",langPh:"Type a language name",pickBoth:"Choose both a country and a language from the list.",translating:"Changing language…",noTranslate:"Could not change the app language. Please press Save again.",g0:"Good morning",g1:"Good afternoon",g2:"Good evening",g3:"Hello",more:"more",camera:"Camera",photo:"Photo",pdf:"Pdf",file:"File",thanks:"Thank you for your feedback!",waking:"Zinia AI loading, please wait....",big:"The file is too large (PDF up to 5 MB, text files up to 200 KB).",badType:"This type of file can't be read. Use a photo, PDF or text file.",many:"You can attach up to 10 files.",explain:"Explain this.",rules:"My instructions",rulesHelp:"Tell Zinia how you want your answers. These apply to every chat until you delete them.",rulePh:"e.g. Keep answers short",add:"Add",ruleMax:"You can add up to 10 instructions.",ruleDel:"Delete this instruction?",ruleEdit:"Edit instruction",delShort:"Delete",offline:"You are offline. Connect to the internet, then try again.",copyIt:"Copy",like:"Like",voice:"Read aloud",editMsg:"Edit",redo:"Rewrite answer",tagline:"Your smart AI companion",assistant:"AI Assistant",copyLast:"📋 Copy last",clear:"🗑️ Clear",send:"Send ➤",footer:"Zinia AI • Verify important information",keys:"Enter = send · Shift+Enter = new line",ph:"Type your question here...",hello:"Hello! I'm Zinia AI 👋",helloSub:"Type your question and I'll try to help.",color:"Color",white:"White",black:"Black",language:"Language",pinned:"Pinned chats",locked:"Locked chats",history:"CHAT HISTORY",newChat:"＋ New chat",seeAll:"See all......",less:"Show less",none:"No chats yet.",pin:"📌 Pin",unpin:"📌 Unpin",edit:"✏️ Edit name",lock:"🔒 Lock",unlock:"🔓 Unlock",del:"🗑️ Delete",cancel:"Cancel",ok:"OK",copy:"📋 Copy",copied:"Copied ✓",copyFail:"Couldn't copy",noAnswer:"There is no answer yet.",waiting:"Zinia AI is writing a reply…",server:"Server error.",delAsk:"Delete this chat?",clearAsk:"Clear all messages in this chat?",newPin:"Create a PIN (at least 4 characters)",askPin:"Enter your PIN",wrongPin:"Wrong PIN.",shortPin:"PIN is too short.",forgot:"Forgot PIN? Delete locked chats",forgotAsk:"Delete ALL locked chats and reset the PIN?",profile:"Profile",upload:"📷 Upload photo",remove:"Remove photo",name:"Your name",save:"Save",saved:"Saved ✓",dash:"Dashboard",sNow:"Chats now",sEver:"Chats created",sDel:"Chats deleted",sPin:"Pinned",sLock:"Locked",sMsg:"Messages sent",full:"Storage is full. Recent changes may not be saved.",badPhoto:"Couldn't read that image."},
+bn:{editProfile:"প্রোফাইল এডিট",changePhoto:"ছবি বদলান",country:"দেশ",language:"ভাষা",countryPh:"দেশের নাম লিখুন",langPh:"ভাষার নাম লিখুন",pickBoth:"তালিকা থেকে দেশ ও ভাষা দুটোই বেছে নিন।",translating:"ভাষা বদলানো হচ্ছে…",noTranslate:"অ্যাপের ভাষা বদলানো যায়নি। আবার সেভ চাপুন।",g0:"শুভ সকাল",g1:"শুভ অপরাহ্ন",g2:"শুভ সন্ধ্যা",g3:"শুভ রাত্রি",more:"more",camera:"Camera",photo:"Photo",pdf:"Pdf",file:"File",thanks:"আপনার মতামতের জন্য ধন্যবাদ!",waking:"Zinia AI লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন....",big:"ফাইলটি বেশি বড় (PDF সর্বোচ্চ ৫ MB, টেক্সট ফাইল ২০০ KB)।",badType:"এই ধরনের ফাইল পড়া যায় না। ছবি, PDF বা টেক্সট ফাইল দিন।",many:"সর্বোচ্চ ১০টি ফাইল দেওয়া যায়।",explain:"এটা বুঝিয়ে বলুন।",rules:"আমার নির্দেশনা",rulesHelp:"কীভাবে উত্তর চান তা Zinia-কে বলুন। ডিলিট না করা পর্যন্ত সব চ্যাটে এটা কাজ করবে।",rulePh:"যেমন: উত্তর ছোট করে দেবেন",add:"যোগ করুন",ruleMax:"সর্বোচ্চ ১০টি নির্দেশনা যোগ করা যায়।",ruleDel:"এই নির্দেশনা ডিলিট করবেন?",ruleEdit:"নির্দেশনা এডিট",delShort:"ডিলিট",offline:"ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।",copyIt:"কপি",like:"লাইক",voice:"পড়ে শোনান",editMsg:"এডিট",redo:"নতুন করে লিখুন",tagline:"আপনার স্মার্ট AI সঙ্গী",assistant:"AI সহকারী",copyLast:"📋 শেষ উত্তর",clear:"🗑️ পরিষ্কার",send:"পাঠান ➤",footer:"Zinia AI • গুরুত্বপূর্ণ তথ্য যাচাই করুন",keys:"Enter = পাঠান · Shift+Enter = নতুন লাইন",ph:"এখানে আপনার প্রশ্ন লিখুন...",hello:"হ্যালো! আমি Zinia AI 👋",helloSub:"আপনার প্রশ্ন লিখুন, আমি সাহায্য করার চেষ্টা করব।",color:"রং",white:"সাদা",black:"কালো",language:"ভাষা",pinned:"পিন করা চ্যাট",locked:"লক করা চ্যাট",history:"চ্যাট হিস্টোরি",newChat:"＋ নতুন চ্যাট",seeAll:"সব দেখুন......",less:"কম দেখুন",none:"এখনো কোনো চ্যাট নেই।",pin:"📌 পিন",unpin:"📌 আনপিন",edit:"✏️ নাম বদলান",lock:"🔒 লক",unlock:"🔓 আনলক",del:"🗑️ ডিলিট",cancel:"বাতিল",ok:"ঠিক আছে",copy:"📋 কপি",copied:"কপি হয়েছে ✓",copyFail:"কপি করা যায়নি",noAnswer:"এখনো কোনো উত্তর নেই।",waiting:"Zinia AI উত্তর তৈরি করছে…",server:"সার্ভারে সমস্যা হয়েছে।",delAsk:"এই চ্যাট ডিলিট করবেন?",clearAsk:"এই চ্যাটের সব ম্যাসেজ মুছবেন?",newPin:"একটি PIN দিন (কমপক্ষে ৪ অক্ষর)",askPin:"আপনার PIN দিন",wrongPin:"ভুল PIN।",shortPin:"PIN খুব ছোট।",forgot:"PIN ভুলে গেছেন? লক করা চ্যাট মুছুন",forgotAsk:"সব লক করা চ্যাট মুছে PIN রিসেট করবেন?",profile:"প্রোফাইল",upload:"📷 ছবি আপলোড",remove:"ছবি সরান",name:"আপনার নাম",save:"সেভ",saved:"সেভ হয়েছে ✓",dash:"ড্যাশবোর্ড",sNow:"এখন চ্যাট",sEver:"মোট তৈরি",sDel:"ডিলিট হয়েছে",sPin:"পিন করা",sLock:"লক করা",sMsg:"পাঠানো ম্যাসেজ",full:"স্টোরেজ ভরে গেছে। নতুন পরিবর্তন সেভ নাও হতে পারে।",badPhoto:"ছবিটি পড়া যায়নি।"}};
 const QUICK=[["🇧🇩 Tell me about Bangladesh","Tell me 5 fun facts about Bangladesh","🇧🇩 বাংলাদেশ সম্পর্কে বলো","বাংলাদেশ সম্পর্কে ৫টি মজার তথ্য বলো"],["✨ Tell me a story","Tell me an inspiring story","✨ একটি গল্প বলো","আমাকে একটি অনুপ্রেরণামূলক গল্প বলো"],["📚 Ways to learn English","Tell me 5 easy ways to learn English","📚 ইংরেজি শেখার উপায়","ইংরেজি শেখার সহজ ৫টি উপায় বলো"],["🗓️ Study routine","Make a study routine for today","🗓️ পড়াশোনার রুটিন","আজকের পড়াশোনার জন্য একটি রুটিন তৈরি করো"]];
 const $=id=>document.getElementById(id);
 const input=$("prompt"),messages=$("messages"),sendBtn=$("send");
@@ -207,7 +213,7 @@ function btn(cls,text,fn){const b=el("button",cls,text);b.onclick=fn;return b}
 const find=id=>store.sessions.find(s=>s.id===id);
 function copyText(text,b){const fail=()=>b.textContent=t("copyFail");if(!navigator.clipboard)return fail();navigator.clipboard.writeText(text).then(()=>b.textContent=t("copied")).catch(fail)}
 
-const ICON={trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',done:'<path d="M20 6 9 17l-5-5"/>',like:'<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-8a3 3 0 0 1 3 3v4h5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/>',voice:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',redo:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>'};
+const ICON={camera:'<path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',done:'<path d="M20 6 9 17l-5-5"/>',like:'<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-8a3 3 0 0 1 3 3v4h5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/>',voice:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',redo:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>'};
 function icon(b,name){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[name]+'</svg>'}
 function act(name,label,fn){const b=btn("act "+name,"",()=>fn(b));icon(b,name);b.title=label;b.setAttribute("aria-label",label);return b}
 let editing=null,speaking=null;
@@ -252,7 +258,7 @@ function gallery(term){const g=el("div","gallery");
   list.forEach(p=>{const b=btn("","",()=>viewImage(p.thumburl,p.descriptionurl)),i=el("img");i.src=p.thumburl;i.alt=term;i.onerror=()=>b.remove();b.append(i);g.append(b)});
   g.append(el("div","credit","Wikimedia Commons"));if(bottom)messages.scrollTop=messages.scrollHeight});
  return g}
-function codeBox(lang){const box=el("div","codebox"),head=el("div","codehead"),pre=el("pre");
+function codeBox(lang){const box=el("div","codebox"+(/^(prompt|text)$/i.test(lang)?" wraps":"")),head=el("div","codehead"),pre=el("pre");
  const b=act("copy",t("copyIt"),b=>{const p=navigator.clipboard?navigator.clipboard.writeText(pre.textContent.replace(/\n$/,"")):Promise.reject();p.then(()=>{icon(b,"done");setTimeout(()=>icon(b,"copy"),1500)},()=>alert(t("copyFail")))});
  head.append(el("span","",lang||"code"),b);box.append(head,pre);return{box,pre}}
 let toastTimer;
@@ -303,7 +309,7 @@ function markdown(box,text){let code=null;
   box.append(row)})}
 /* The same answer without any marks, for copy and read aloud */
 function plain(text){const box=el("div");markdown(box,text);
- return [...box.children].map(x=>x.className==="codebox"?x.lastChild.textContent.replace(/\n$/,""):x.className==="li"?x.firstChild.textContent+" "+x.lastChild.textContent:x.textContent.replace(/\n$/,"")).join("\n")}
+ return [...box.children].map(x=>x.classList.contains("codebox")?x.lastChild.textContent.replace(/\n$/,""):x.className==="li"?x.firstChild.textContent+" "+x.lastChild.textContent:x.textContent.replace(/\n$/,"")).join("\n")}
 function bubble(m){if(m.role!=="assistant")return el("div","msg",m.role==="error"?"⚠️ "+m.content:m.content);const b=el("div","msg md");b.dir="auto";markdown(b,m.content);[...m.content.matchAll(IMGTAG)].slice(0,1).forEach(x=>b.append(gallery(x[1])));return b}
 
 function greeting(){const h=new Date().getHours(),k=h>=5&&h<12?0:h>=12&&h<17?1:h>=17&&h<21?2:3;
@@ -490,17 +496,35 @@ function playStory(on){
 
 /* While the loading screen shows, nothing behind it can be typed in or tapped */
 function block(on){$("waking").classList.toggle("hidden",!on);playStory(on);document.querySelectorAll(".app,#drawer,#page,.modal").forEach(e=>e.inert=on);if(on&&document.activeElement)document.activeElement.blur()}
+const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+/* fetch that gives up after some time */
+async function limited(url,options,ms){const c=new AbortController(),stop=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(url,{cache:"no-store",...options,signal:c.signal});return options.mode?true:!!(await r.json()).ok}
+ catch(e){return false}finally{clearTimeout(stop)}}
+const serverUp=()=>limited("/api/health",{},15000);
+/* Phones often say "online" without real internet, so ask a tiny public address too */
+async function hasInternet(){return navigator.onLine&&await limited("https://www.gstatic.com/generate_204",{mode:"no-cors"},6000)}
+/* The loading screen shows only when the internet works but the server is still asleep.
+   Offline, the saved chats stay open and usable */
 function wake(){
  if(!navigator.onLine||Date.now()-awakeAt<600000)return Promise.resolve();
  return waking||(waking=(async()=>{
-  const note=setTimeout(()=>block(true),1000),end=Date.now()+120000;let slept=false;
-  while(Date.now()<end){
-   try{const c=new AbortController(),stop=setTimeout(()=>c.abort(),15000);
-    try{const r=await fetch("/api/health",{cache:"no-store",signal:c.signal});if((await r.json()).ok){awakeAt=Date.now();break}}finally{clearTimeout(stop)}}catch(e){}
-   slept=true;await new Promise(ok=>setTimeout(ok,3000))}
-  clearTimeout(note);block(false);waking=null;
-  if(slept&&awakeAt)fetch("./").catch(()=>{}) /* lets the service worker save the newest page */
+  try{
+   let first=serverUp();
+   if(await Promise.race([first,pause(1000)])===true){awakeAt=Date.now();return}
+   if(!await hasInternet()){toast(t("offline"));return}
+   const end=Date.now()+120000;let slept=false;
+   const show=setTimeout(()=>block(true),0);
+   while(Date.now()<end){
+    if(await (first||serverUp())){awakeAt=Date.now();break}
+    first=null;slept=true;
+    if(!await hasInternet()){clearTimeout(show);toast(t("offline"));break}
+    await pause(3000)}
+   if(slept&&awakeAt)fetch("./").catch(()=>{}) /* lets the service worker save the newest page */
+  }finally{if(!$("waking").classList.contains("hidden"))block(false);waking=null}
  })())}
+addEventListener("online",()=>wake());
+addEventListener("offline",()=>{if(!$("waking").classList.contains("hidden"))block(false)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake();if(!current)renderChat()}});
 
 function grow(){input.style.height="48px";input.style.height=Math.min(input.scrollHeight+4,130)+"px"}
@@ -568,31 +592,43 @@ function rulesPage(){
   line.append(el("span","",r),ed,rm);body.append(line)})}
 /* The main language of a country, filled in when the country is picked */
 function countryLanguage(code){try{const l=new Intl.Locale("und-"+code).maximize().language;return LANGS.includes(l)?l:""}catch(e){return""}}
-function profilePage(){
+/* The profile opens for reading; the pencil turns on editing, Save turns it off */
+function profilePage(edit){
  renderMenu();
  const body=openPage(t("profile"));
- const who=el("div","card who"),av=el("div","avatar big");showAvatar(av);who.append(av,btn("primary",t("upload"),()=>$("photo").click()));
- if(store.photo)who.append(btn("mini",t("remove"),()=>{store.photo="";save();profilePage()}));
- const name=el("input","field");name.placeholder=t("name");name.value=store.name;name.maxLength=40;
- const langs=languages(),lang=picker(langs,store.ulang,t("langPh"));
- const country=picker(countries(),store.country,t("countryPh"),c=>{const l=langs.find(o=>o.code===countryLanguage(c.code));if(l)lang.set(l)});
- /* Saving sets the country and language only; the app language changes from the sidebar */
- const sv=btn("primary",t("save"),()=>{
-  const c=country.get(),l=lang.get();
-  if(!(c&&l)&&!(country.empty()&&lang.empty()))return alert(t("pickBoth"));
-  store.name=name.value.trim();store.country=c?c.code:"";store.ulang=l?l.code:"";
-  if(store.lang!=="en"&&store.lang!==(custom()?store.ulang:"bn"))store.lang="en";
-  homeSet=null;failedAt=0;save();apply();profilePage();toast(t("saved"))});
- const form=el("div","card");
- form.append(el("label","",t("name")),name,el("label","",t("country")),country.wrap,el("label","",t("language")),lang.wrap,sv);
+ const who=el("div","card who"),photo=el("div","photo"),av=el("div","avatar big");av.id="profilePic";showAvatar(av);photo.append(av);who.append(photo);
+ const langs=languages(),lands=countries();
+ if(!edit){
+  const pen=act("edit",t("editProfile"),()=>profilePage(true));pen.className="pencil";who.prepend(pen);
+  const info=el("div","info"),land=lands.find(o=>o.code===store.country),tongue=langs.find(o=>o.code===store.ulang);
+  [["name",store.name],["country",land?.label],["language",tongue?.label]].forEach(([k,v])=>{const row=el("div");row.append(el("span","",k==="name"?t("name"):t(k)),el("b","",v||"—"));info.append(row)});
+  who.append(info)}
+ else{
+  const cam=btn("camera","",async()=>{
+   if(!store.photo)return $("photo").click();
+   const a=await dialog({title:t("changePhoto"),actions:[["new",t("upload")],["del",t("remove")]]});
+   if(a==="new")$("photo").click();
+   if(a==="del"){store.photo="";save();showAvatar(av);renderMenu()}});
+  icon(cam,"camera");cam.setAttribute("aria-label",t("changePhoto"));photo.append(cam);
+  const name=el("input","field");name.placeholder=t("name");name.value=store.name;name.maxLength=40;
+  const lang=picker(langs,store.ulang,t("langPh"));
+  const country=picker(lands,store.country,t("countryPh"),c=>{const l=langs.find(o=>o.code===countryLanguage(c.code));if(l)lang.set(l)});
+  /* Saving sets the country and language only; the app language changes from the sidebar */
+  const sv=btn("primary",t("save"),()=>{
+   const c=country.get(),l=lang.get();
+   if(!(c&&l)&&!(country.empty()&&lang.empty()))return alert(t("pickBoth"));
+   store.name=name.value.trim();store.country=c?c.code:"";store.ulang=l?l.code:"";
+   if(store.lang!=="en"&&store.lang!==(custom()?store.ulang:"bn"))store.lang="en";
+   homeSet=null;failedAt=0;save();apply();profilePage();toast(t("saved"))});
+  who.append(el("label","",t("name")),name,el("label","",t("country")),country.wrap,el("label","",t("language")),lang.wrap,sv)}
  const dash=el("div","card"),chart=el("div","chart"),n=store.sessions;
- const data=[["sNow",n.length],["sEver",store.created],["sDel",store.deleted],["sPin",n.filter(s=>s.pinned).length],["sLock",n.filter(s=>s.locked).length],["sMsg",store.sent]];
+ const data=[["sNow",n.length,"#8b5cf6"],["sEver",store.created,"#3b82f6"],["sDel",store.deleted,"#ef4444"],["sPin",n.filter(s=>s.pinned).length,"#f59e0b"],["sLock",n.filter(s=>s.locked).length,"#10b981"],["sMsg",store.sent,"#ec4899"]];
  const most=Math.max(1,...data.map(d=>d[1]));
- data.forEach(([k,v])=>{const row=el("div","bar"),track=el("div","track"),fill=el("div","fill");fill.style.width=v/most*100+"%";track.append(fill);row.append(el("span","",t(k)),track,el("b","",v));chart.append(row)});
+ data.forEach(([k,v,colour])=>{const item=el("div","ring"),dial=el("div","dial");dial.style.setProperty("--c",colour);dial.style.setProperty("--p",v/most*100+"%");dial.append(el("b","",v));item.append(dial,el("span","",t(k)));chart.append(item)});
  dash.append(el("h3","",t("dash")),chart);
- body.append(who,form,dash)}
+ body.append(who,dash)}
 $("photo").onchange=e=>{const file=e.target.files[0];e.target.value="";if(!file)return;const img=new Image(),url=URL.createObjectURL(file);
- img.onload=()=>{const c=el("canvas");c.width=c.height=240;const m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);store.photo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(url);save();profilePage()};
+ img.onload=()=>{const c=el("canvas");c.width=c.height=240;const m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);store.photo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(url);save();renderMenu();const pic=$("profilePic");if(pic)showAvatar(pic)};
  img.onerror=()=>{URL.revokeObjectURL(url);alert(t("badPhoto"))};img.src=url};
 
 function apply(){
@@ -610,7 +646,7 @@ $("menuBtn").onclick=openMenu;$("shade").onclick=closeMenu;$("backBtn").onclick=
 $("pinPage").onclick=pinnedPage;$("lockPage").onclick=async()=>{if(store.pin&&!await checkPin())return;lockedPage()};
 $("seeAll").onclick=()=>{showAll=!showAll;renderMenu()};
 $("newChat").onclick=()=>{leaveChat();current=null;homeSet=null;closeMenu();closePage();renderMenu();renderChat();input.focus()};
-$("profileBtn").onclick=profilePage;$("rulesPage").onclick=rulesPage;
+$("profileBtn").onclick=()=>profilePage();$("rulesPage").onclick=rulesPage;
 sendBtn.onclick=send;
 function attachMenu(open){$("attach").classList.toggle("hidden",!open);$("plus").setAttribute("aria-expanded",open)}
 $("plus").onclick=()=>attachMenu($("attach").classList.contains("hidden"));
