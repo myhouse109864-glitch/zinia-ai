@@ -12,8 +12,9 @@ const CLASSES=[["১ম শ্রেণি",PRIMARY.slice(0,3)],["২য় শ�
 ["৯ম শ্রেণি",COMMON9,SSC],["১০ম শ্রেণি",COMMON9,SSC],["একাদশ শ্রেণি",COMMON11,HSC],["দ্বাদশ শ্রেণি",COMMON11,HSC],["BA",DEGREE],["MA",DEGREE]];
 
 document.head.append(el("style","",`
-.sbody{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 32px}
 .sbody>*{width:100%;max-width:560px;margin:0 auto;flex-shrink:0}
+/* Tablet and desktop: use the whole width */
+@media (min-width:768px){.sbody>*{max-width:none}.sbody .sgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 .shero{background:var(--panel);border:1px solid var(--line);border-left:6px solid #f59e0b;border-radius:14px;padding:14px}.shero h2{margin:0 0 4px;font-size:19px}.shero p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
 .sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .book{min-height:86px;text-align:left;padding:12px;border:0;border-left:8px solid #0005;border-radius:4px 14px 14px 4px;color:#fff;font-weight:700;line-height:1.4;box-shadow:0 4px 10px #0004;background:var(--c)}
@@ -133,14 +134,24 @@ function run(book,set,qs){
   if(set.type==="mcq")q.options.forEach((o,n)=>{const b=rich(btn("opt","",()=>{if(exam!==me)return;me.answers[i]=n;s.querySelectorAll(".opt").forEach((x,k)=>x.classList.toggle("on",k===n))}),"কখগঘ"[n]+") "+o);s.append(b)});
   else{const f=el("textarea");f.placeholder="আপনার উত্তর লিখুন…";f.maxLength=2000;f.oninput=()=>me.answers[i]=f.value;s.append(f)}
   return s};
- const one=set.layout==="one",total=qs.length*set.per,begin=Date.now();let shown=-1,warned=-1;
+ const one=set.layout==="one",total=qs.length*set.per;let begin=Date.now();let shown=-1,warned=-1;
  if(!one)qs.forEach((q,i)=>area.append(card(i)));
+ const send=()=>{if(exam!==me)return;stopExam();finish(book,set,qs,me.answers)};
+ if(!one)body.append(btn("primary","✅ উত্তর জমা দিন",async()=>{const empty=me.answers.filter(a=>a===null||a==="").length;
+  if(await dialog({title:empty?`${bn(empty)}টি প্রশ্নের উত্তর বাকি আছে। তবুও জমা দেবেন?`:"উত্তর জমা দেবেন?"}))send()}));
+ /* One at a time: move on (or finish) before the time is over */
+ const next=btn("primary","",async()=>{const i=shown;
+  if((me.answers[i]===null||me.answers[i]==="")&&!await dialog({title:"উত্তর না দিয়েই এগিয়ে যাবেন?"}))return;
+  if(exam!==me||shown!==i)return;
+  if(i===qs.length-1)return send();
+  begin-=Math.max(0,(i+1)*set.per*1000-(Date.now()-begin));tick()});
+ if(one)body.append(next);
  const tick=()=>{if(exam!==me)return;
   const gone=(Date.now()-begin)/1000,all=Math.max(0,Math.ceil(total-gone));
   if(all<=0){stopExam();return finish(book,set,qs,me.answers)}
   let show=all,hot=false,key=-1;
   if(one){const i=Math.floor(gone/set.per);show=Math.ceil((i+1)*set.per-gone);
-   if(i!==shown){shown=i;area.innerHTML="";area.append(card(i))}
+   if(i!==shown){shown=i;area.innerHTML="";area.append(card(i));next.textContent=i===qs.length-1?"✅ উত্তর জমা দিন":"পরের প্রশ্ন ➜"}
    if(set.alert==="each"){const warn=Math.min(10,Math.max(2,Math.round(set.per*.2)));hot=show<=warn;key=i}}
   if(set.alert==="once"){const warn=Math.min(60,Math.max(5,Math.round(total*.1)));hot=all<=warn;key=0}
   clock.classList.toggle("hot",hot);if(hot&&warned!==key){warned=key;beep();navigator.vibrate?.(200)}
