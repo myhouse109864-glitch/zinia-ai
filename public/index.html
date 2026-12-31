@@ -115,6 +115,26 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 @keyframes ring{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
 @keyframes letter{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){.intro i,#zfly img,.waking h2 span{animation:none!important}}
+/* Square roots */
+.root{white-space:nowrap}.rad{display:inline-block;border-top:1.5px solid currentColor;padding:0 2px;line-height:1.35;white-space:pre}.rad s{display:none}
+/* Sidebar language buttons: English first, the chosen language beside it */
+.langrow{flex-wrap:wrap}
+/* Profile page */
+.pagebody>.card{width:100%;max-width:440px;margin:0 auto;flex-shrink:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.who{align-items:center}.card.who .primary,.card.who .mini{min-width:170px}
+.card label{font-size:13px;color:var(--muted);margin-top:2px}
+.card .field{display:block;width:100%;height:46px;padding:0 14px;border-radius:12px}
+.card>.primary{min-height:46px}.card h3{margin:0;font-size:14px}
+.combo{width:100%}
+.drop{display:flex;flex-direction:column;margin-top:4px;max-height:212px;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--purple2);border-radius:12px}
+.drop button{flex:0 0 42px;width:100%;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop button:last-child{border-bottom:0}.drop button:hover{background:var(--panel)}
+/* Dashboard chart */
+.chart{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,40%) 1fr 34px;align-items:center;gap:8px;font-size:12px}
+.bar span{color:var(--muted);overflow-wrap:anywhere}.bar b{text-align:right;font-size:13px}
+.track{height:14px;border-radius:0 4px 4px 0;background:var(--card);overflow:hidden}
+.fill{height:100%;border-radius:0 4px 4px 0;background:#8b5cf6}
 /* Code box */
 .msg.md:has(.codebox){width:100%}
 .codebox{margin:10px 0;border-radius:14px;min-width:0}
@@ -154,7 +174,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 <div class="shade hidden" id="shade"></div>
 <nav class="drawer hidden" id="drawer">
  <div class="row"><span data-t="color"></span><button class="seg" data-theme="light" data-t="white"></button><button class="seg" data-theme="dark" data-t="black"></button></div>
- <div class="row"><span data-t="language"></span><button class="seg" data-lang="bn">বাংলা</button><button class="seg" data-lang="en">English</button></div>
+ <div class="row langrow"><span data-t="language"></span><button class="seg" data-lang="en">English</button><button class="seg" data-lang="bn">বাংলা</button></div>
  <button class="item" id="pinPage">📌 <span data-t="pinned"></span></button>
  <button class="item" id="lockPage">🔒 <span data-t="locked"></span></button>
  <button class="item" id="rulesPage">📝 <span data-t="rules"></span></button>
@@ -309,20 +329,21 @@ function renderChat(keep){if(current&&store.last!==current){store.last=current;s
 /* Home screen questions: made for the chosen country and language, four new ones each time */
 let homeSet=null,fetching=false,failedAt=0;
 const custom=()=>!!(store.country&&store.ulang);
+const questionKey=()=>store.country+"-"+(store.lang==="en"?"en":store.ulang);
 function homeQuestions(){
- if(!custom()||store.lang!==store.ulang){const i=store.lang==="bn"?2:0;return QUICK.map(x=>[x[i],x[i+1]])}
- const key=store.country+"-"+store.ulang;
+ if(!custom()){const i=store.lang==="bn"?2:0;return QUICK.map(x=>[x[i],x[i+1]])}
+ const key=questionKey();
  if(store.quick?.key!==key){store.quick={key,items:[]};homeSet=null}
  if(!homeSet?.length||homeSet.key!==key){homeSet=store.quick.items.splice(0,4);homeSet.key=key;if(homeSet.length)save()}
  if(store.quick.items.length<4)moreQuestions(key);
  return homeSet}
 async function moreQuestions(key){
  if(fetching||!navigator.onLine||Date.now()-failedAt<60000)return;fetching=true;
- try{await wake();const r=await fetch("/api/suggest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({country:store.country,language:store.ulang})});
+ try{await wake();const r=await fetch("/api/suggest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({country:key.split("-")[0],language:key.split("-")[1]})});
   const d=await r.json();if(!r.ok||!d.items?.length)throw 0;
-  if(store.quick.key===key){store.quick.items.push(...d.items.map(x=>[x.label,x.question]));save();if(!current&&!homeSet?.length)renderChat()}}
+  if(store.quick.key===key&&questionKey()===key){store.quick.items.push(...d.items.map(x=>[x.label,x.question]));save();if(!current&&!homeSet?.length)renderChat()}}
  catch(e){failedAt=Date.now()}
- fetching=false}
+ fetching=false;if(!current&&custom()&&store.quick?.key!==questionKey())renderChat()}
 
 /* Country and language lists for the profile page */
 const LANGS="af am ar as ay az be bg bho bn bo bs ca ceb co cs cy da de dv dz el en eo es et eu fa fi fil fj fo fr fy ga gd gl gn gu ha haw he hi hr ht hu hy id ig is it ja jv ka kk km kn ko kok ks ku ky la lb lg ln lo lt lv mai mg mi mk ml mn mni mr ms mt my nb ne nl nn no ny om or pa pl ps pt qu rm rn ro ru rw sa sd si sk sl sm sn so sq sr st su sv sw ta te tg th ti tk tl tn to tr ts tt ug uk ur uz vi wo xh yi yo za zh zu".split(" ");
@@ -332,15 +353,16 @@ function countries(){const out=[],skip="AN BU CS DD DY EU EZ FX HV NH NT QO RH S
   if(name&&!out.some(o=>o.name===name))out.push({code,name,label:name})}
  return out.sort((p,q)=>p.name.localeCompare(q.name))}
 function languages(){return LANGS.map(code=>{const name=displayName(code,"language","en"),own=displayName(code,"language",code);return{code,name,own,label:own&&own!==name?name+" — "+own:name}}).filter(o=>o.name).sort((p,q)=>p.name.localeCompare(q.name))}
-function picker(list,code,hint){
+function picker(list,code,hint,onPick){
  const wrap=el("div","combo"),f=el("input","field"),drop=el("div","drop hidden");let value=list.find(o=>o.code===code)||null;
  f.placeholder=hint;f.value=value?value.label:"";f.autocomplete="off";
  f.oninput=()=>{const q=f.value.trim().toLocaleLowerCase();value=null;drop.innerHTML="";
   const found=q?list.filter(o=>[o.name,o.own,o.label].some(n=>n&&n.toLocaleLowerCase().startsWith(q))):[];
-  found.forEach(o=>drop.append(btn("",o.label,()=>{value=o;f.value=o.label;drop.classList.add("hidden")})));
+  found.forEach(o=>drop.append(btn("",o.label,()=>{set(o);onPick?.(o)})));
   drop.classList.toggle("hidden",!found.length);if(found.length)wrap.scrollIntoView({block:"nearest"})};
+ function set(o){value=o;f.value=o.label;drop.classList.add("hidden")}
  wrap.append(f,drop);
- return{wrap,get:()=>value||list.find(o=>o.label.toLocaleLowerCase()===f.value.trim().toLocaleLowerCase())||null,empty:()=>!f.value.trim()}}
+ return{wrap,set,get:()=>value||list.find(o=>o.label.toLocaleLowerCase()===f.value.trim().toLocaleLowerCase())||null,empty:()=>!f.value.trim()}}
 
 /* Translates the whole app into the chosen language once, then keeps it on the phone */
 async function translateApp(code){
@@ -544,28 +566,31 @@ function rulesPage(){
   const ed=act("edit",t("ruleEdit"),async()=>{const v=await dialog({title:t("ruleEdit"),value:r});if(v&&v.trim()){store.rules[i]=v.trim().slice(0,200);save();rulesPage()}});
   const rm=act("trash",t("delShort"),async()=>{if(!await dialog({title:t("ruleDel")}))return;store.rules.splice(i,1);save();rulesPage()});
   line.append(el("span","",r),ed,rm);body.append(line)})}
+/* The main language of a country, filled in when the country is picked */
+function countryLanguage(code){try{const l=new Intl.Locale("und-"+code).maximize().language;return LANGS.includes(l)?l:""}catch(e){return""}}
 function profilePage(){
  renderMenu();
- const body=openPage(t("profile"));body.classList.add("center");
- const av=el("div","avatar big");showAvatar(av);body.append(av,btn("primary",t("upload"),()=>$("photo").click()));
- if(store.photo)body.append(btn("mini",t("remove"),()=>{store.photo="";save();profilePage()}));
+ const body=openPage(t("profile"));
+ const who=el("div","card who"),av=el("div","avatar big");showAvatar(av);who.append(av,btn("primary",t("upload"),()=>$("photo").click()));
+ if(store.photo)who.append(btn("mini",t("remove"),()=>{store.photo="";save();profilePage()}));
  const name=el("input","field");name.placeholder=t("name");name.value=store.name;name.maxLength=40;
- const country=picker(countries(),store.country,t("countryPh")),lang=picker(languages(),store.ulang,t("langPh"));
- const sv=btn("primary",t("save"),async()=>{
-  store.name=name.value.trim();save();
+ const langs=languages(),lang=picker(langs,store.ulang,t("langPh"));
+ const country=picker(countries(),store.country,t("countryPh"),c=>{const l=langs.find(o=>o.code===countryLanguage(c.code));if(l)lang.set(l)});
+ /* Saving sets the country and language only; the app language changes from the sidebar */
+ const sv=btn("primary",t("save"),()=>{
   const c=country.get(),l=lang.get();
-  if(c&&l){sv.disabled=true;sv.textContent=t("translating");
-   const ok=await translateApp(l.code);
-   store.country=c.code;store.ulang=l.code;store.lang=ok?l.code:"en";homeSet=null;failedAt=0;save();apply();
-   if(!ok)alert(t("noTranslate"))}
-  else if(country.empty()&&lang.empty()){store.country=store.ulang="";if(!["en","bn"].includes(store.lang))store.lang="en";save();apply()}
-  else return alert(t("pickBoth"));
-  if($("pageBody").contains(sv)){profilePage()}
-  toast(t("saved"))});
- body.append(name,el("h3","",t("country")),country.wrap,el("h3","",t("language")),lang.wrap,sv,el("h3","",t("dash")));
- const g=el("div","stats"),n=store.sessions;
- [["sNow",n.length],["sEver",store.created],["sDel",store.deleted],["sPin",n.filter(s=>s.pinned).length],["sLock",n.filter(s=>s.locked).length],["sMsg",store.sent]].forEach(([k,v])=>{const c=el("div","stat");c.append(el("b","",v),el("small","",t(k)));g.append(c)});
- body.append(g)}
+  if(!(c&&l)&&!(country.empty()&&lang.empty()))return alert(t("pickBoth"));
+  store.name=name.value.trim();store.country=c?c.code:"";store.ulang=l?l.code:"";
+  if(store.lang!=="en"&&store.lang!==(custom()?store.ulang:"bn"))store.lang="en";
+  homeSet=null;failedAt=0;save();apply();profilePage();toast(t("saved"))});
+ const form=el("div","card");
+ form.append(el("label","",t("name")),name,el("label","",t("country")),country.wrap,el("label","",t("language")),lang.wrap,sv);
+ const dash=el("div","card"),chart=el("div","chart"),n=store.sessions;
+ const data=[["sNow",n.length],["sEver",store.created],["sDel",store.deleted],["sPin",n.filter(s=>s.pinned).length],["sLock",n.filter(s=>s.locked).length],["sMsg",store.sent]];
+ const most=Math.max(1,...data.map(d=>d[1]));
+ data.forEach(([k,v])=>{const row=el("div","bar"),track=el("div","track"),fill=el("div","fill");fill.style.width=v/most*100+"%";track.append(fill);row.append(el("span","",t(k)),track,el("b","",v));chart.append(row)});
+ dash.append(el("h3","",t("dash")),chart);
+ body.append(who,form,dash)}
 $("photo").onchange=e=>{const file=e.target.files[0];e.target.value="";if(!file)return;const img=new Image(),url=URL.createObjectURL(file);
  img.onload=()=>{const c=el("canvas");c.width=c.height=240;const m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);store.photo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(url);save();profilePage()};
  img.onerror=()=>{URL.revokeObjectURL(url);alert(t("badPhoto"))};img.src=url};
@@ -573,14 +598,14 @@ $("photo").onchange=e=>{const file=e.target.files[0];e.target.value="";if(!file)
 function apply(){
  /* The second language button is Bangla until a country and language are chosen */
  const second=document.querySelector("[data-lang]:not([data-lang=en])"),code=custom()?store.ulang:"bn";
- second.dataset.lang=code;second.textContent=code==="bn"?"বাংলা":displayName(code,"language",code)||code;second.classList.toggle("hidden",code==="en");
+ second.dataset.lang=code;second.textContent=code==="bn"?"বাংলা":displayName(code,"language",code)||displayName(code,"language","en")||code;second.classList.toggle("hidden",code==="en");
  document.documentElement.lang=store.lang;document.body.classList.toggle("light",store.theme==="light");
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));input.placeholder=t("ph");
  document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("on",b.dataset.theme===store.theme));
  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===store.lang));
  renderMenu();renderChat()}
 document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{store.theme=b.dataset.theme;save();apply()});
-document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=async()=>{const code=b.dataset.lang;if(!await translateApp(code))return alert(t("noTranslate"));store.lang=code;homeSet=null;save();apply()});
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=async()=>{const code=b.dataset.lang;if(!T[code]&&!store.ui?.[code])toast(t("translating"));if(!await translateApp(code))return alert(t("noTranslate"));store.lang=code;homeSet=null;save();apply()});
 $("menuBtn").onclick=openMenu;$("shade").onclick=closeMenu;$("backBtn").onclick=closePage;
 $("pinPage").onclick=pinnedPage;$("lockPage").onclick=async()=>{if(store.pin&&!await checkPin())return;lockedPage()};
 $("seeAll").onclick=()=>{showAll=!showAll;renderMenu()};
