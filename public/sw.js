@@ -1,5 +1,5 @@
 // Change the version number whenever you update any of these files
-const CACHE = "zinia-v10";
+const CACHE = "zinia-v12";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo.png", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const URLS = FILES.map(f => new URL(f, self.location).href);
 
