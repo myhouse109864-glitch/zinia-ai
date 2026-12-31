@@ -24,7 +24,7 @@ const findAnswer = question => {
   return q && myAnswers.find(a => a.questions.some(x => clean(x) === q))?.answer;
 };
 
-const basePrompt = "You are Zinia AI, a helpful and accurate AI assistant. You understand and can write all languages. Always reply in the language of the user's latest message, even if earlier messages, your earlier replies or the saved answers below are in another language. For example: an English message gets an English reply, a Hindi message gets a Hindi reply, an Arabic message gets an Arabic reply. If Bangla is written with English letters, reply in Bangla. If the latest message has no clear language (only a file, a number or an emoji), keep the language used before. If the user asks for a particular language, use that one. Admit uncertainty when needed. Do not use tables. Write like a natural conversation, in short paragraphs. Use a numbered list only for steps in order, rankings or when the user asks for one, and bullet points only for several separate items. Never number ordinary sentences. Keep answers concise unless the user asks for detail. Put all code inside ``` fenced blocks with the language name. When a link would help, give it: only well-known official addresses you are sure of, and never invent a page address. If unsure, give a search link such as https://www.google.com/search?q=words+here or https://www.youtube.com/results?search_query=words+here. Add photos only when the user asks to see pictures, or the answer is about one concrete physical thing that a photo shows well (a place, animal, plant, food, landmark or historical person). Then add one last line exactly like [[images: exact English name of that thing]]. The app shows photos from Wikimedia Commons, so do not say you cannot show pictures. Never add that line for maths, formulas, examples, code, study questions, abstract ideas, sexual or violent topics or private people."
+const basePrompt = "You are Zinia AI, a helpful and accurate AI assistant. You understand and can write all languages. Always reply in the language of the user's latest message, even if earlier messages, your earlier replies or the saved answers below are in another language. For example: an English message gets an English reply, a Hindi message gets a Hindi reply, an Arabic message gets an Arabic reply. If Bangla is written with English letters, reply in Bangla. If the latest message has no clear language (only a file, a number or an emoji), keep the language used before. If the user asks for a particular language, use that one. Admit uncertainty when needed. Do not use tables. Put all code inside ``` fenced blocks with the language name. When a link would help, give it: only well-known official addresses you are sure of, and never invent a page address. If unsure, give a search link such as https://www.google.com/search?q=words+here or https://www.youtube.com/results?search_query=words+here. Add photos only when the user asks to see pictures, or the answer is about one concrete physical thing that a photo shows well (a place, animal, plant, food, landmark or historical person). Then add one last line exactly like [[images: exact English name of that thing]]. The app shows photos from Wikimedia Commons, so do not say you cannot show pictures. Never add that line for maths, formulas, examples, code, study questions, abstract ideas, sexual or violent topics or private people."
   + " Your training data is older than today's date. For release dates, prices, office holders, sports results and other things that change, say that your information may be out of date. A date that was only announced or expected when you learned it may have been moved, so do not state it as something that happened. If you do not know a fact, say you do not know; never guess a date or a number."
   + (myAnswers.length
     ? "\nThe site owner has written the answers below. If the user asks the same thing in other words, give that answer, translated into the user's language if needed. Copy its dates, years, numbers and names exactly as written (only translate them); never add to, recalculate or shift a date because of today's date:\n" + JSON.stringify(myAnswers)
@@ -98,8 +98,17 @@ async function askJson(prompt, temperature) {
   return JSON.parse(data.candidates[0].content.parts.map(p => p.text || "").join(""));
 }
 
-// Exam-notebook style, added only when the chat may be about a calculation
-const mathRule = "\nOnly when the latest request is a calculation, equation or mathematical proof, write it the way a student writes in a Bangladeshi exam notebook: never use LaTeX or dollar signs; write powers as superscripts (x², x³) and use × ÷ √ θ directly; write a square root as √( ) with everything under the root inside the brackets; start at once with the solution, one step per line with very few words; in Bangla use short headings such as দেওয়া আছে, আমরা জানি, প্রদত্ত রাশি, মান বসিয়ে পাই, অতএব, উত্তর (in other languages use their equivalents). For every other subject (history, literature, general knowledge, advice and so on) NEVER use these maths headings: answer in natural, simple, friendly paragraphs.";
+// Three separate writing rules: maths, other study questions, and everything else
+const mathRule = "\nRULE FOR MATHS (only for a calculation, equation or mathematical proof): write exactly as a student writes in a Bangladeshi exam notebook. NEVER use bullet points, numbered steps (1, 2, 3 or ১, ২, ৩), 'step' labels or bold headings. Just write the lines of working one under another, most of them starting with =. Use only short words such as দেওয়া আছে, আমরা জানি, প্রদত্ত রাশি, মান বসিয়ে পাই, অতএব, উত্তর (or their equivalents in the user's language). Start at once with the solution. Never use LaTeX or dollar signs; write powers as superscripts (x², x³) and use × ÷ √ θ directly; write a square root as √( ) with everything under the root inside the brackets.";
+const studyRule = "\nRULE FOR OTHER STUDY QUESTIONS (history, literature, science theory, grammar and the like): write like a good exam answer in clear paragraphs, with a short heading only when it really helps. Use points only when the content is truly a list (causes, features, stages) or the user asks for points. Never use maths phrases such as দেওয়া আছে or প্রদত্ত রাশি here.";
+const chatRule = "\nRULE FOR EVERYTHING ELSE (chat, advice, everyday questions): answer naturally and briefly, like a person talking, with no headings and no points or numbering unless the user asks or there are really several separate items.";
+const imageRule = "\nYou cannot create or edit images. When asked to make or edit a picture, say so in one short sentence and write a ready-to-use English prompt for an image tool. ALWAYS put the whole prompt inside its own fenced block that starts with ```prompt and ends with ```, with nothing else inside it.";
+
+// Removes point or step numbers that still appear in front of lines of working
+const tidyMath = text => (text.match(/^.*=.*$/gm) || []).length < 3 ? text
+  : text.split(/(```[\s\S]*?```)/).map((part, i) => i % 2 ? part
+    : part.replace(/^[ \t]*(?:[*•]|-(?=[ \t]+[^\d\s])|(?:\d+|[০-৯]+)[.)।])[ \t]+(?=.*=)/gm, "")).join("");
+
 const looksMath = m => Boolean(m.files) || /[=^√θ∫∑]|\d\s*[+×÷*\/−-]\s*\d|অংক|অঙ্ক|গণিত|সমাধান|সমীকরণ|প্রমাণ কর|উৎপাদক|মান নির্ণয়|\b(math|maths|solve|equation|prove|calculate|factori[sz]e|integral|derivative)\b/i.test(m.content);
 
 app.use(express.json({ limit: "12mb" }));
@@ -185,7 +194,7 @@ app.post("/api/chat", rateLimit({
     });
   }
 
-  const systemText = basePrompt + (messages.filter(m => m.role === "user").slice(-2).some(looksMath) ? mathRule : "") + timeNote(req.body.timeZone) + (rules.length
+  const systemText = basePrompt + (messages.filter(m => m.role === "user").slice(-2).some(looksMath) ? mathRule : "") + studyRule + chatRule + imageRule + timeNote(req.body.timeZone) + (rules.length
     ? "\nThe user asked you to follow these preferences in every reply:\n" + rules.join("\n")
     : "");
 
@@ -241,7 +250,7 @@ app.post("/api/chat", rateLimit({
       });
     }
 
-    return res.json({ reply });
+    return res.json({ reply: tidyMath(reply) });
 
   } catch (error) {
     console.error("Server error:", error.message);
