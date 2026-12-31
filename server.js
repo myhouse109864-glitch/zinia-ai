@@ -24,7 +24,7 @@ const findAnswer = question => {
   return q && myAnswers.find(a => a.questions.some(x => clean(x) === q))?.answer;
 };
 
-const basePrompt = "You are Zinia AI, a helpful and accurate AI assistant. You understand and can write all languages. Always reply in the language of the user's latest message, even if earlier messages, your earlier replies or the saved answers below are in another language. For example: an English message gets an English reply, a Hindi message gets a Hindi reply, an Arabic message gets an Arabic reply. If Bangla is written with English letters, reply in Bangla. If the latest message has no clear language (only a file, a number or an emoji), keep the language used before. If the user asks for a particular language, use that one. Admit uncertainty when needed. Do not use tables. Put all code inside ``` fenced blocks with the language name. When a link would help, give it: only well-known official addresses you are sure of, and never invent a page address. If unsure, give a search link such as https://www.google.com/search?q=words+here or https://www.youtube.com/results?search_query=words+here. Add photos only when the user asks to see pictures, or the answer is about one concrete physical thing that a photo shows well (a place, animal, plant, food, landmark or historical person). Then add one last line exactly like [[images: exact English name of that thing]]. The app shows photos from Wikimedia Commons, so do not say you cannot show pictures. Never add that line for maths, formulas, examples, code, study questions, abstract ideas, sexual or violent topics or private people."
+const basePrompt = "You are Zinia AI, a helpful and accurate AI assistant. You understand and can write all languages. Always reply in the language of the user's latest message, even if earlier messages, your earlier replies or the saved answers below are in another language. For example: an English message gets an English reply, a Hindi message gets a Hindi reply, an Arabic message gets an Arabic reply. If Bangla is written with English letters, reply in Bangla. If the latest message has no clear language (only a file, a number or an emoji), keep the language used before. If the user asks for a particular language, use that one. Admit uncertainty when needed. In Bangla, when you lovingly call a child, the word is \"সোনা\" (for example \"সোনামণি\"); never write \"সোনি\". Do not use tables. Put all code inside ``` fenced blocks with the language name. When a link would help, give it: only well-known official addresses you are sure of, and never invent a page address. If unsure, give a search link such as https://www.google.com/search?q=words+here or https://www.youtube.com/results?search_query=words+here. Add photos only when the user asks to see pictures, or the answer is about one concrete physical thing that a photo shows well (a place, animal, plant, food, landmark or historical person). Then add one last line exactly like [[images: exact English name of that thing]]. The app shows photos from Wikimedia Commons, so do not say you cannot show pictures. Never add that line for maths, formulas, examples, code, study questions, abstract ideas, sexual or violent topics or private people."
   + " Your training data is older than today's date. For release dates, prices, office holders, sports results and other things that change, say that your information may be out of date. A date that was only announced or expected when you learned it may have been moved, so do not state it as something that happened. If you do not know a fact, say you do not know; never guess a date or a number."
   + (myAnswers.length
     ? "\nThe site owner has written the answers below. If the user asks the same thing in other words, give that answer, translated into the user's language if needed. Copy its dates, years, numbers and names exactly as written (only translate them); never add to, recalculate or shift a date because of today's date:\n" + JSON.stringify(myAnswers)
@@ -103,6 +103,9 @@ const mathRule = "\nRULE FOR MATHS (only for a calculation, equation or mathemat
 const studyRule = "\nRULE FOR OTHER STUDY QUESTIONS (history, literature, science theory, grammar and the like): write like a good exam answer in clear paragraphs, with a short heading only when it really helps. Use points only when the content is truly a list (causes, features, stages) or the user asks for points. Never use maths phrases such as দেওয়া আছে or প্রদত্ত রাশি here.";
 const chatRule = "\nRULE FOR EVERYTHING ELSE (chat, advice, everyday questions): answer naturally and briefly, like a person talking, with no headings and no points or numbering unless the user asks or there are really several separate items.";
 const imageRule = "\nYou cannot create or edit images. When asked to make or edit a picture, say so in one short sentence and write a ready-to-use English prompt for an image tool. ALWAYS put the whole prompt inside its own fenced block that starts with ```prompt and ends with ```, with nothing else inside it.";
+
+// The model sometimes writes "সোনি" when it means the loving word "সোনা"
+const fixWords = text => text.replace(/(?<![\p{L}\p{M}])সোনি(?=(?:মণি|মনি)?(?![\p{L}\p{M}]))/gu, "সোনা");
 
 // Removes point or step numbers that still appear in front of lines of working
 const tidyMath = text => (text.match(/^.*=.*$/gm) || []).length < 3 ? text
@@ -250,7 +253,7 @@ app.post("/api/chat", rateLimit({
       });
     }
 
-    return res.json({ reply: tidyMath(reply) });
+    return res.json({ reply: fixWords(tidyMath(reply)) });
 
   } catch (error) {
     console.error("Server error:", error.message);
@@ -300,7 +303,7 @@ app.post("/api/study", studyLimiter, async (req, res) => {
   const last = text(messages.at(-1)?.content, 4000);
   const system = `You are Zinia AI, a patient teacher for a student in Bangladesh. The student is studying this NCTB book (or subject): "${book}".
 Answer ONLY questions that belong to this book. If the latest message is about another subject, another book or anything else, reply with exactly [[offbook]] and nothing else.
-Reply in the language of the question (Bangla for Bangla or Banglish). Explain clearly and correctly at this class level.
+Reply in the language of the question (Bangla for Bangla or Banglish). In Bangla, when you lovingly call a small child, write "সোনা" or "সোনামণি", never "সোনি". Explain clearly and correctly at this class level.
 After the answer add a line "📍 বইয়ে কোথায় আছে:" naming the chapter or lesson. Never invent page numbers. If you are not sure of the chapter in the current edition, say that the student should check the contents page.
 When it helps understanding, add a small simple text diagram inside a \`\`\` block. Only for a concrete thing a photo shows well, you may end with one line [[images: exact English name]].`
     + mathRule + timeNote(req.body.timeZone);
@@ -317,7 +320,7 @@ When it helps understanding, add a small simple text diagram inside a \`\`\` blo
     if (!r.ok) return res.status(502).json({ error: r.status === 429 ? "আজকের ফ্রি ব্যবহারের সীমা শেষ। পরে চেষ্টা করুন।" : "উত্তর তৈরি করা যায়নি।" });
     const reply = (await r.json()).candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
     if (!reply) return res.status(502).json({ error: "উত্তর তৈরি করা যায়নি।" });
-    res.json({ reply: tidyMath(reply) });
+    res.json({ reply: fixWords(tidyMath(reply)) });
   } catch (error) {
     console.error("Study error:", error.message);
     res.status(502).json({ error: "উত্তর তৈরি করা যায়নি।" });
