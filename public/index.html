@@ -181,6 +181,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 <nav class="drawer hidden" id="drawer">
  <div class="row"><span data-t="color"></span><button class="seg" data-theme="light" data-t="white"></button><button class="seg" data-theme="dark" data-t="black"></button></div>
  <div class="row langrow"><span data-t="language"></span><button class="seg" data-lang="en">English</button><button class="seg" data-lang="bn">বাংলা</button></div>
+ <button class="item" id="studyPage">📚 Study &amp; Exam</button>
  <button class="item" id="pinPage">📌 <span data-t="pinned"></span></button>
  <button class="item" id="lockPage">🔒 <span data-t="locked"></span></button>
  <button class="item" id="rulesPage">📝 <span data-t="rules"></span></button>
@@ -573,8 +574,10 @@ function renderMenu(){
 function showAvatar(box){box.textContent="";if(store.photo){const i=el("img");i.src=store.photo;i.alt="";box.append(i)}else{const i=el("img");i.src="logo.png";i.alt="";box.append(i)}}
 function openMenu(){renderMenu();$("drawer").classList.remove("hidden");$("shade").classList.remove("hidden")}
 function closeMenu(){$("drawer").classList.add("hidden");$("shade").classList.add("hidden")}
-function openPage(title){closeMenu();$("pageTitle").textContent=title;$("pageBody").className="pagebody";$("pageBody").innerHTML="";$("page").classList.remove("hidden");return $("pageBody")}
-function closePage(){$("page").classList.add("hidden");$("pageBody").innerHTML=""}
+let pageBack=null,pageLevel=0;
+function leavePage(){window.stopExam?.();pageBack=null;pageLevel=0}
+function openPage(title){leavePage();closeMenu();$("pageTitle").textContent=title;$("pageBody").className="pagebody";$("pageBody").innerHTML="";$("page").classList.remove("hidden");return $("pageBody")}
+function closePage(){leavePage();$("page").classList.add("hidden");$("pageBody").innerHTML=""}
 
 function pinnedPage(){const body=openPage(t("pinned")),list=store.sessions.filter(s=>s.pinned&&!s.locked);
  list.forEach(s=>body.append(sessionItem(s,pinnedPage)));if(!list.length)body.append(el("h3","",t("none")))}
@@ -642,7 +645,7 @@ function apply(){
  renderMenu();renderChat()}
 document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{store.theme=b.dataset.theme;save();apply()});
 document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=async()=>{const code=b.dataset.lang;if(!T[code]&&!store.ui?.[code])toast(t("translating"));if(!await translateApp(code))return alert(t("noTranslate"));store.lang=code;homeSet=null;save();apply()});
-$("menuBtn").onclick=openMenu;$("shade").onclick=closeMenu;$("backBtn").onclick=closePage;
+$("menuBtn").onclick=openMenu;$("shade").onclick=closeMenu;$("backBtn").onclick=()=>pageBack?pageBack():closePage();
 $("pinPage").onclick=pinnedPage;$("lockPage").onclick=async()=>{if(store.pin&&!await checkPin())return;lockedPage()};
 $("seeAll").onclick=()=>{showAll=!showAll;renderMenu()};
 $("newChat").onclick=()=>{leaveChat();current=null;homeSet=null;closeMenu();closePage();renderMenu();renderChat();input.focus()};
@@ -666,12 +669,13 @@ const wide=matchMedia("(min-width:1024px) and (min-height:500px)");
 const shown=id=>!$(id).classList.contains("hidden");
 function depth(){
  const menu=shown("page")?(wide.matches?1:2):shown("drawer")&&!wide.matches?1:0;
- return (current?1:0)+menu+(shown("attach")?1:0)+document.querySelectorAll(".modal,.viewer").length}
+ return (current?1:0)+menu+(shown("page")?pageLevel:0)+(shown("attach")?1:0)+document.querySelectorAll(".modal,.viewer").length}
 function goBack(){
  const viewer=document.querySelector(".viewer"),modal=[...document.querySelectorAll(".modal")].pop();
  if(viewer)viewer.querySelector("button").click();
  else if(modal)modal.querySelector(".box").lastElementChild.click();
  else if(shown("attach"))attachMenu(false);
+ else if(shown("page")&&pageBack)pageBack();
  else if(shown("page")){closePage();if(!wide.matches)openMenu()}
  else if(shown("drawer")&&!wide.matches)closeMenu();
  else if(current){leaveChat();current=null;renderMenu();renderChat()}}
@@ -688,4 +692,5 @@ new MutationObserver(()=>setTimeout(syncBack)).observe(document.body,{subtree:tr
 wake();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
 </script>
+<script src="study.js"></script>
 </body></html>
