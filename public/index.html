@@ -141,6 +141,13 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .ring{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
 .ring .dial{width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--c) var(--p),var(--card) 0);display:grid;place-items:center}
 .ring .dial b{width:56px;height:56px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:18px;color:var(--text)}
+/* Desktop and tablet: pages fill the whole width, no empty gaps at the sides */
+@media (min-width:768px) and (min-height:500px){
+ .messages,.pagebody{padding-left:24px!important;padding-right:24px!important}
+ footer{padding-left:24px!important;padding-right:24px!important}
+ .pagebody>.card{max-width:none}
+ .chart{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+}
 /* Code box */
 .msg.md:has(.codebox){width:100%}
 .codebox{margin:10px 0;border-radius:14px;min-width:0}
